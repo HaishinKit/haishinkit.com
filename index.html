@@ -38,7 +38,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="header wrap">
     <a class="brand" href="/" aria-label="HaishinKit home"><img class="brand-logo" src="/haishinkit-icon.png" alt="" width="35" height="35" />HaishinKit<span class="brand-dot">.</span></a>
-    <nav aria-label="Main navigation"><a href="#sdks">Choose an SDK</a><a href="#capabilities">Features</a><a href="https://docs.haishinkit.com/">Documentation <span aria-hidden="true">↗</span></a><a href="/ja/" hreflang="ja" lang="ja">日本語</a></nav>
+    <nav aria-label="Main navigation"><a href="#sdks">Choose an SDK</a><a href="#capabilities">Features</a><a href="#comparison">Compare</a><a href="https://docs.haishinkit.com/">Documentation <span aria-hidden="true">↗</span></a><a href="/ja/" hreflang="ja" lang="ja">日本語</a></nav>
     <a class="header-github" href="https://github.com/HaishinKit">GitHub <span aria-hidden="true">↗</span></a>
   </header>
   <main id="main">
@@ -69,6 +69,51 @@
       </div>
     </section>
     <section id="capabilities" class="capabilities" aria-labelledby="capabilities-title"><div class="wrap capability-layout"><div><h2 id="capabilities-title">From capture to streaming</h2><p class="capability-intro">Add captions and logos to camera footage and lay out the stream to suit your app. Available features vary by SDK and platform.</p><a class="text-link" href="https://docs.haishinkit.com/">Browse the API references <span aria-hidden="true">↗</span></a></div><div class="feature-list"><article><span>01</span><div><h3>Capture video and audio</h3><p>Capture camera and microphone input. On Apple platforms, screen capture is also available through ReplayKit and ScreenCaptureKit.</p></div></article><article><span>02</span><div><h3>Compose video</h3><p>Combine text, images, and video in a single scene. Position and resize sources to add captions, logos, or picture-in-picture video.</p></div></article><article><span>03</span><div><h3>Connect to a streaming service</h3><p>Choose RTMP, SRT, or WHIP to suit your streaming service and use case. Check each SDK’s documentation for protocol support. You can also stream to multiple destinations at once.</p><p><a href="https://github.com/HaishinKit/HaishinKit.kt/blob/master/srt/README.md">SRT setup and examples for Android ↗</a></p></div></article></div></div></section>
+        <section id="comparison" class="section wrap comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Swift / Kotlin feature comparison</h2>
+      <p>Compare library capabilities. Sample-app features are excluded.</p>
+      <p class="comparison-scope">Checked against main on November 29, 2026. Includes development features that may differ from published releases and the latest API references.</p>
+      <p class="comparison-sources">Source revisions: <a href="https://github.com/HaishinKit/HaishinKit.swift/tree/27c922fb23d0557e560682f551bce8fd7fa4009d">Swift 27c922f</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/tree/ace89793bc86f7d8cb34dde101775562590b2c8e">Kotlin ace8979</a></p>
+      <h3 id="comparison-group-0">Streaming</h3>
+      <table aria-labelledby="comparison-group-0"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">RTMP / RTMPS publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">SRT / MPEG-TS publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span> <small>Experimental</small></td></tr>
+        <tr><th scope="row">WHIP publishing / WHEP playback</th><td><span role="img" aria-label="Supported">☑️</span> <small>Alpha</small></td><td><span role="img" aria-label="Supported">☑️</span> <small>Experimental</small></td></tr>
+        <tr><th scope="row">Multiple streaming destinations</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+      </tbody></table>
+      <h3 id="comparison-group-1">RTMP codecs</h3>
+      <table aria-labelledby="comparison-group-1"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">H.264 / AAC publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">HEVC publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">AV1 publishing</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">AV1 playback</th><td><span role="img" aria-label="Supported">☑️</span> <small>VideoToolbox</small></td><td><span role="img" aria-label="Supported">☑️</span> <small>MediaCodec</small></td></tr>
+        <tr><th scope="row">VP8 / VP9 publishing &amp; playback</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Opus publishing</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Opus playback</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">HEVC HLG HDR publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">AV1 HLG HDR publishing &amp; playback</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+      </tbody></table>
+      <h3 id="comparison-group-2">Capture & composition</h3>
+      <table aria-labelledby="comparison-group-2"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">Camera / microphone capture</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Screen capture</th><td><span role="img" aria-label="Supported">☑️</span> <small>ReplayKit / ScreenCaptureKit</small></td><td><span role="img" aria-label="Supported">☑️</span> <small>MediaProjection</small></td></tr>
+        <tr><th scope="row">Text / image / video composition</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Portable .scene files</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Local recording</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Lottie animation composition</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span> <small>lottie</small></td></tr>
+      </tbody></table>
+      <h3 id="comparison-group-3">Audio processing</h3>
+      <table aria-labelledby="comparison-group-3"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">Multiple audio input mixing</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Output sample rate / channels</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Per-track volume / mute</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">Input-track processor plug-ins</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span> <small>AudioProcessor</small></td></tr>
+        <tr><th scope="row">Optional RNNoise noise suppression</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span> <small>rnnoise</small></td></tr>
+      </tbody></table>
+      <p class="comparison-legend">☑️ Supported · — Not implemented. The lottie and rnnoise features require their optional modules. Alpha and experimental features may change.</p>
+      <ul class="comparison-notes"><li>Codecs and HDR depend on the OS, device, encoder/decoder, display, and server. The RTMP codec table does not imply codec support in other transports.</li><li>Swift RTMP AV1 playback requires hardware decoding. AOMHaishinKit AV1 and VPXHaishinKit VP8/VP9 are standalone software converters, without RTMP integration. WHIP/WHEP supports H.264 / Opus in Swift and H.264 / VP8 / VP9 / Opus in Kotlin.</li><li>Screen capture requires a supported OS and permissions. Portable .scene files bundle media; unsupported ScreenObjects remain invisible.</li><li>RNNoise processes only the selected input track. It requires 48 kHz input, adds 30 ms of processing delay, and needs care to avoid duplicate OS noise suppression.</li></ul>
+      <p class="comparison-sources"><a href="https://github.com/HaishinKit/HaishinKit.swift/blob/27c922fb23d0557e560682f551bce8fd7fa4009d/RTMPHaishinKit/Sources/Docs.docc/E-RTMP.md">Swift Enhanced RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/rtmp/module-docs.md">Kotlin Enhanced RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/haishinkit/module-docs.md">Kotlin MediaMixer</a> · <a href="https://docs.haishinkit.com/">API references</a></p>
+    </section>
     <section class="section wrap start" aria-labelledby="start-title">
   <div>
     <h2 id="start-title">Try streaming with the sample app</h2>

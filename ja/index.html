@@ -38,7 +38,7 @@
   <a class="skip" href="#main">本文へ移動</a>
   <header class="header wrap">
     <a class="brand" href="/ja/" aria-label="HaishinKit トップ"><img class="brand-logo" src="/haishinkit-icon.png" alt="" width="35" height="35" />HaishinKit<span class="brand-dot">.</span></a>
-    <nav aria-label="メインナビゲーション"><a href="#sdks">SDKを選ぶ</a><a href="#capabilities">できること</a><a href="https://docs.haishinkit.com/">ドキュメント <span aria-hidden="true">↗</span></a><a href="/" hreflang="en" lang="en">English</a></nav>
+    <nav aria-label="メインナビゲーション"><a href="#sdks">SDKを選ぶ</a><a href="#capabilities">できること</a><a href="#comparison">機能比較</a><a href="https://docs.haishinkit.com/">ドキュメント <span aria-hidden="true">↗</span></a><a href="/" hreflang="en" lang="en">English</a></nav>
     <a class="header-github" href="https://github.com/HaishinKit">GitHub <span aria-hidden="true">↗</span></a>
   </header>
   <main id="main">
@@ -69,6 +69,51 @@
       </div>
     </section>
     <section id="capabilities" class="capabilities" aria-labelledby="capabilities-title"><div class="wrap capability-layout"><div><h2 id="capabilities-title">取り込みから配信まで</h2><p class="capability-intro">カメラ映像に字幕やロゴを重ね、アプリに合った配信画面を組み立てられます。利用できる機能はSDKやプラットフォームによって異なります。</p><a class="text-link" href="https://docs.haishinkit.com/">APIリファレンスを見る <span aria-hidden="true">↗</span></a></div><div class="feature-list"><article><span>01</span><div><h3>映像と音声を取り込む</h3><p>カメラとマイクの入力を扱えます。AppleプラットフォームではReplayKitやScreenCaptureKitを使った画面キャプチャにも対応します。</p></div></article><article><span>02</span><div><h3>映像を合成する</h3><p>テキスト・画像・ビデオなどの素材を選び、ひとつの配信画面に合成できます。素材の位置や大きさを調整して、字幕やロゴ、小窓映像を配置できます。</p></div></article><article><span>03</span><div><h3>配信先に接続する</h3><p>配信先や用途に応じてRTMP、SRT、WHIPなどを選べます。利用できる方式や対応状況は各SDKのドキュメントで確認できます。複数の配信先へ同時に送信する機能もあります。</p><p><a href="https://github.com/HaishinKit/HaishinKit.kt/blob/master/srt/README.md">AndroidでのSRT導入手順とサンプル ↗</a></p></div></article></div></div></section>
+        <section id="comparison" class="section wrap comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Swift / Kotlin 機能比較</h2>
+      <p>ライブラリーの機能を比較できます。サンプルアプリ固有の機能は含みません。</p>
+      <p class="comparison-scope">2026年11月29日時点のmainブランチを確認した表です。開発中の機能を含み、公開済みリリースやlatestのAPIドキュメントと異なる場合があります。</p>
+      <p class="comparison-sources">確認したコード: <a href="https://github.com/HaishinKit/HaishinKit.swift/tree/27c922fb23d0557e560682f551bce8fd7fa4009d">Swift 27c922f</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/tree/ace89793bc86f7d8cb34dde101775562590b2c8e">Kotlin ace8979</a></p>
+      <h3 id="comparison-group-0">配信・受信</h3>
+      <table aria-labelledby="comparison-group-0"><thead><tr><th scope="col">機能</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">RTMP / RTMPS 送受信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">SRT / MPEG-TS 送受信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span> <small>実験的</small></td></tr>
+        <tr><th scope="row">WHIP送信 / WHEP受信</th><td><span role="img" aria-label="対応">☑️</span> <small>α版</small></td><td><span role="img" aria-label="対応">☑️</span> <small>実験的</small></td></tr>
+        <tr><th scope="row">複数の配信先への同時送信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+      </tbody></table>
+      <h3 id="comparison-group-1">RTMPのコーデック</h3>
+      <table aria-labelledby="comparison-group-1"><thead><tr><th scope="col">機能</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">H.264 / AAC 送受信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">HEVC 送受信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">AV1 送信</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">AV1 受信</th><td><span role="img" aria-label="対応">☑️</span> <small>VideoToolbox</small></td><td><span role="img" aria-label="対応">☑️</span> <small>MediaCodec</small></td></tr>
+        <tr><th scope="row">VP8 / VP9 送受信</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">Opus 送信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">Opus 受信</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">HEVC HLG HDR 送受信</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">AV1 HLG HDR 送受信</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+      </tbody></table>
+      <h3 id="comparison-group-2">入力・映像合成</h3>
+      <table aria-labelledby="comparison-group-2"><thead><tr><th scope="col">機能</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">カメラ・マイク入力</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">画面キャプチャー</th><td><span role="img" aria-label="対応">☑️</span> <small>ReplayKit / ScreenCaptureKit</small></td><td><span role="img" aria-label="対応">☑️</span> <small>MediaProjection</small></td></tr>
+        <tr><th scope="row">文字・画像・映像の合成</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">共通の.sceneファイル</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">ローカル録画</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">Lottieアニメーションの合成</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span> <small>lottie</small></td></tr>
+      </tbody></table>
+      <h3 id="comparison-group-3">音声処理</h3>
+      <table aria-labelledby="comparison-group-3"><thead><tr><th scope="col">機能</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">複数の音声入力のミキシング</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">出力サンプリングレート・チャンネル数の指定</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">入力トラックごとの音量・ミュート</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
+        <tr><th scope="row">入力トラックごとの処理プラグイン</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span> <small>AudioProcessor</small></td></tr>
+        <tr><th scope="row">オプショナルなRNNoiseノイズ抑制</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span> <small>rnnoise</small></td></tr>
+      </tbody></table>
+      <p class="comparison-legend">☑️ 対応 · — 未実装。lottie・rnnoiseの機能は、それぞれオプショナルモジュールの追加が必要です。α版・実験的な機能は変更される場合があります。</p>
+      <ul class="comparison-notes"><li>コーデック・HDRはOS、端末、エンコーダー／デコーダー、ディスプレイ、サーバーの対応に依存します。RTMPの表は他の配信方式のコーデック対応を示すものではありません。</li><li>SwiftのRTMP AV1受信はハードウェアデコードが必要です。AOMHaishinKitのAV1とVPXHaishinKitのVP8／VP9は単体のソフトウェア変換で、RTMPへの統合は含みません。WHIP／WHEPはSwiftがH.264 / Opus、KotlinがH.264 / VP8 / VP9 / Opusに対応します。</li><li>画面キャプチャーは対応OSと権限が必要です。.sceneは素材をまとめて共有できますが、対応しないScreenObjectは不可視扱いになります。</li><li>RNNoiseは選択した入力トラックだけに適用します。48 kHz入力と30 msの処理遅延があり、OS側のノイズ抑制との重複にも注意が必要です。</li></ul>
+      <p class="comparison-sources"><a href="https://github.com/HaishinKit/HaishinKit.swift/blob/27c922fb23d0557e560682f551bce8fd7fa4009d/RTMPHaishinKit/Sources/Docs.docc/E-RTMP.md">Swift Enhanced RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/rtmp/module-docs.md">Kotlin Enhanced RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/haishinkit/module-docs.md">Kotlin MediaMixer</a> · <a href="https://docs.haishinkit.com/">APIドキュメント</a></p>
+    </section>
     <section class="section wrap start" aria-labelledby="start-title">
   <div>
     <h2 id="start-title">サンプルで配信を試す</h2>
