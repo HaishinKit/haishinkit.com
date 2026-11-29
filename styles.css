@@ -26,3 +26,19 @@ html[lang="ja"] .pipeline{border-bottom:0;padding-bottom:0}
 .sdk-release{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-7px 0 19px;font-size:12px;color:var(--muted)}
 .sdk-release a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--ink)}
 .sdk-release img{display:block;height:20px;max-width:100%;object-fit:contain}
+
+/* Library comparison: keep both SDK columns visible on narrow screens. */
+.comparison h3{margin:36px 0 16px;font-size:24px}
+.comparison table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.5}
+.comparison th,.comparison td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
+.comparison thead{background:var(--ink);color:var(--paper)}
+.comparison th:first-child{width:46%}
+.comparison tbody th{font-weight:500}
+.comparison tbody tr:nth-child(even){background:#eaf0e3}
+.comparison td small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.comparison-scope,.comparison-sources,.comparison-legend,.comparison-notes{color:var(--muted);font-size:14px;line-height:1.7}
+.comparison-sources a,.comparison-notes a{text-decoration:underline;text-underline-offset:3px}
+.comparison-legend{margin-top:24px}
+.comparison-notes{padding-left:20px}
+.comparison-notes li+li{margin-top:8px}
+@media(max-width:760px){.comparison th,.comparison td{padding:12px 8px}.comparison table{font-size:14px}.header nav{flex-wrap:wrap;gap:12px 20px}.header{height:auto;min-height:105px;padding-block:18px}}

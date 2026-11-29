@@ -24,3 +24,13 @@ The tracked `.github/workflows/static.yml` deploys this directory to GitHub Page
 Google Search's AI features use the same core SEO requirements as Search: crawlable pages, useful visible content and accurate metadata. Indexing, ranking and AI citations are not guaranteed. `llms.txt` is not required by Google for its AI search features.
 
 References: [Google AI features](https://developers.google.com/search/docs/appearance/ai-features), [crawlable links](https://developers.google.com/search/docs/crawling-indexing/links-crawlable), [GitHub Pages custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site).
+
+## 📊 Library comparison
+
+The English and Japanese landing pages include a Swift/Kotlin library comparison at
+`#comparison`. Keep the root and `/en/` HTML identical and update `/ja/` together.
+Each comparison records its check date and immutable SDK source revisions. Verify
+transport-specific codec directions against those revisions; standalone codec modules
+and sample features do not establish transport support. Development `main` capabilities
+must remain distinct from published releases. Keep optional modules, device constraints,
+and alpha/experimental status visible when updating the table.
