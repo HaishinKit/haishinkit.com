@@ -72,7 +72,7 @@
         <section id="comparison" class="section wrap comparison" aria-labelledby="comparison-title">
       <h2 id="comparison-title">Swift / Kotlin feature comparison</h2>
       <p>Compare library capabilities. Sample-app features are excluded.</p>
-      <p class="comparison-scope">Checked against main on November 29, 2026. Includes development features that may differ from published releases and the latest API references.</p>
+      <p class="comparison-scope">Codec tables refer to Swift 2.3.3 and Kotlin 0.21.1. Other features were checked against main on November 29, 2026 and may include development features.</p>
       <p class="comparison-sources">Source revisions: <a href="https://github.com/HaishinKit/HaishinKit.swift/tree/27c922fb23d0557e560682f551bce8fd7fa4009d">Swift 27c922f</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/tree/ace89793bc86f7d8cb34dde101775562590b2c8e">Kotlin ace8979</a></p>
       <h3 id="comparison-group-0">Streaming</h3>
       <table aria-labelledby="comparison-group-0"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
@@ -85,14 +85,25 @@
       <table aria-labelledby="comparison-group-1"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
         <tr><th scope="row">H.264 / AAC publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">HEVC publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
-        <tr><th scope="row">AV1 publishing</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
-        <tr><th scope="row">AV1 playback</th><td><span role="img" aria-label="Supported">☑️</span> <small>VideoToolbox</small></td><td><span role="img" aria-label="Supported">☑️</span> <small>MediaCodec</small></td></tr>
-        <tr><th scope="row">VP8 / VP9 publishing &amp; playback</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">AV1 publishing</th><td><span role="img" aria-label="Supported">☑️</span> <small>AOMHaishinKit</small></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
+        <tr><th scope="row">AV1 playback</th><td><span role="img" aria-label="Supported">☑️</span> <small>VideoToolbox or AOMHaishinKit</small></td><td><span role="img" aria-label="Supported">☑️</span> <small>MediaCodec</small></td></tr>
+        <tr><th scope="row">VP8 / VP9 publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span> <small>VPXHaishinKit</small></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">Opus publishing</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">Opus playback</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">HEVC HLG HDR publishing &amp; playback</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">AV1 HLG HDR publishing &amp; playback</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
       </tbody></table>
+      <h3 id="comparison-srt-codecs">SRT codecs (publishing and playback)</h3>
+      <table aria-labelledby="comparison-srt-codecs"><thead><tr><th scope="col">Media</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">Video</th><td>H.264 / HEVC</td><td>H.264 / HEVC</td></tr>
+        <tr><th scope="row">Audio</th><td>AAC</td><td>AAC</td></tr>
+      </tbody></table>
+      <h3 id="comparison-rtc-codecs">WHIP / WHEP codecs</h3>
+      <table aria-labelledby="comparison-rtc-codecs"><thead><tr><th scope="col">Media</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
+        <tr><th scope="row">Video</th><td>H.264<br>VP8 / VP9 <small>VPXHaishinKit</small></td><td>H.264 / VP8 / VP9</td></tr>
+        <tr><th scope="row">Audio</th><td>Opus</td><td>Opus <small>Publishing requires an Opus encoder</small></td></tr>
+      </tbody></table>
+      <p class="comparison-sources">Codec guides: Swift <a href="https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/RTMPHaishinKit/Sources/Docs.docc/E-RTMP.md">RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/SRTHaishinKit/Sources/Docs.docc/index.md">SRT</a> · <a href="https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/RTCHaishinKit/Sources/Docs.docc/index.md">WHIP / WHEP</a> / Kotlin <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/0.21.1/rtmp/module-docs.md">RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/0.21.1/srt/module-docs.md">SRT</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/0.21.1/rtc/module-docs.md">WHIP / WHEP</a></p>
       <h3 id="comparison-group-2">Capture & composition</h3>
       <table aria-labelledby="comparison-group-2"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
         <tr><th scope="row">Camera / microphone capture</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
@@ -112,8 +123,8 @@
       </tbody></table>
       <p class="comparison-sources">Streaming compatibility reports (tested services and limitations): <a href="https://docs.haishinkit.com/swift/latest/documentation/haishinkit/streaming-compatibility/">Swift</a> · <a href="https://docs.haishinkit.com/kt/latest/haishinkit/index.html#streaming-compatibility">Kotlin</a></p>
       <p class="comparison-legend">☑️ Supported · — Not implemented. The lottie and rnnoise features require their optional modules. Alpha and experimental features may change.</p>
-      <ul class="comparison-notes"><li>Codecs and HDR depend on the OS, device, encoder/decoder, display, and server. The RTMP codec table does not imply codec support in other transports.</li><li>Swift RTMP AV1 playback requires hardware decoding. AOMHaishinKit AV1 and VPXHaishinKit VP8/VP9 are standalone software converters, without RTMP integration. WHIP/WHEP supports H.264 / Opus in Swift and H.264 / VP8 / VP9 / Opus in Kotlin.</li><li>Screen capture requires a supported OS and permissions. Portable .scene files bundle media; unsupported ScreenObjects remain invisible.</li><li>RNNoise processes only the selected input track. It requires 48 kHz input, adds 30 ms of processing delay, and needs care to avoid duplicate OS noise suppression.</li></ul>
-      <p class="comparison-sources"><a href="https://github.com/HaishinKit/HaishinKit.swift/blob/27c922fb23d0557e560682f551bce8fd7fa4009d/RTMPHaishinKit/Sources/Docs.docc/E-RTMP.md">Swift Enhanced RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/rtmp/module-docs.md">Kotlin Enhanced RTMP</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/haishinkit/module-docs.md">Kotlin MediaMixer</a> · <a href="https://docs.haishinkit.com/">API references</a></p>
+      <ul class="comparison-notes"><li>Codec and HDR support depends on the OS, device, encoder/decoder, display, and server.</li><li>Swift RTMP AV1 publishing requires registering AOMHaishinKit. Playback prefers VideoToolbox and can use registered AOMHaishinKit when hardware decoding is unavailable.</li><li>Swift VP8 and VP9 over RTMP and WHIP/WHEP require registering VPXHaishinKit. Swift software AV1, VP8, and VP9 use 8-bit SDR. Some RTMP servers do not accept VP8.</li><li>Screen capture requires a supported OS and permissions. Portable .scene files bundle media; unsupported ScreenObjects remain invisible.</li><li>RNNoise processes only the selected input track. It requires 48 kHz input, adds 30 ms of processing delay, and needs care to avoid duplicate OS noise suppression.</li></ul>
+      <p class="comparison-sources"><a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/haishinkit/module-docs.md">Kotlin MediaMixer</a> · <a href="https://docs.haishinkit.com/">API references</a></p>
     </section>
     <section class="section wrap start" aria-labelledby="start-title">
   <div>
