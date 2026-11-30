@@ -72,7 +72,7 @@
         <section id="comparison" class="section wrap comparison" aria-labelledby="comparison-title">
       <h2 id="comparison-title">Swift / Kotlin feature comparison</h2>
       <p>Compare library capabilities. Sample-app features are excluded.</p>
-      <p class="comparison-scope">Codec tables refer to Swift 2.3.3 and Kotlin 0.21.1. Other features were checked against main on November 29, 2026 and may include development features.</p>
+      <p class="comparison-scope">Codec and Lottie support reflect Swift 2.3.3 and Kotlin 0.21.1. Other features were checked against main on November 29, 2026 and may include development features.</p>
       <p class="comparison-sources">Source revisions: <a href="https://github.com/HaishinKit/HaishinKit.swift/tree/27c922fb23d0557e560682f551bce8fd7fa4009d">Swift 27c922f</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/tree/ace89793bc86f7d8cb34dde101775562590b2c8e">Kotlin ace8979</a></p>
       <h3 id="comparison-group-0">Streaming</h3>
       <table aria-labelledby="comparison-group-0"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
@@ -111,7 +111,7 @@
         <tr><th scope="row">Text / image / video composition</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">Portable .scene files</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
         <tr><th scope="row">Local recording</th><td><span role="img" aria-label="Supported">☑️</span></td><td><span role="img" aria-label="Supported">☑️</span></td></tr>
-        <tr><th scope="row">Lottie animation composition</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span> <small>lottie</small></td></tr>
+        <tr><th scope="row">Lottie animation composition</th><td><span role="img" aria-label="Supported">☑️</span> <small>LottieHaishinKit</small></td><td><span role="img" aria-label="Supported">☑️</span> <small>lottie</small></td></tr>
       </tbody></table>
       <h3 id="comparison-group-3">Audio processing</h3>
       <table aria-labelledby="comparison-group-3"><thead><tr><th scope="col">Feature</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
@@ -122,8 +122,8 @@
         <tr><th scope="row">Optional RNNoise noise suppression</th><td><span role="img" aria-label="Not implemented">—</span></td><td><span role="img" aria-label="Supported">☑️</span> <small>rnnoise</small></td></tr>
       </tbody></table>
       <p class="comparison-sources">Streaming compatibility reports (tested services and limitations): <a href="https://docs.haishinkit.com/swift/latest/documentation/haishinkit/streaming-compatibility/">Swift</a> · <a href="https://docs.haishinkit.com/kt/latest/haishinkit/index.html#streaming-compatibility">Kotlin</a></p>
-      <p class="comparison-legend">☑️ Supported · — Not implemented. The lottie and rnnoise features require their optional modules. Alpha and experimental features may change.</p>
-      <ul class="comparison-notes"><li>Codec and HDR support depends on the OS, device, encoder/decoder, display, and server.</li><li>Swift RTMP AV1 publishing requires registering AOMHaishinKit. Playback prefers VideoToolbox and can use registered AOMHaishinKit when hardware decoding is unavailable.</li><li>Swift VP8 and VP9 over RTMP and WHIP/WHEP require registering VPXHaishinKit. Swift software AV1, VP8, and VP9 use 8-bit SDR. Some RTMP servers do not accept VP8.</li><li>Screen capture requires a supported OS and permissions. Portable .scene files bundle media; unsupported ScreenObjects remain invisible.</li><li>RNNoise processes only the selected input track. It requires 48 kHz input, adds 30 ms of processing delay, and needs care to avoid duplicate OS noise suppression.</li></ul>
+      <p class="comparison-legend">☑️ Supported · — Not implemented. Lottie animation and RNNoise require their optional modules. Alpha and experimental features may change.</p>
+      <ul class="comparison-notes"><li>Codec and HDR support depends on the OS, device, encoder/decoder, display, and server.</li><li>Swift RTMP AV1 publishing requires registering AOMHaishinKit. Playback prefers VideoToolbox and can use registered AOMHaishinKit when hardware decoding is unavailable.</li><li>Swift VP8 and VP9 over RTMP and WHIP/WHEP require registering VPXHaishinKit. Swift software AV1, VP8, and VP9 use 8-bit SDR. Some RTMP servers do not accept VP8.</li><li>To composite Lottie in Swift, add <a href="https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/LottieHaishinKit/Sources/Docs.docc/index.md">LottieHaishinKit</a> and enable offscreen composition.</li><li>Screen capture requires a supported OS and permissions. Portable .scene files bundle media; unsupported ScreenObjects remain invisible.</li><li>RNNoise processes only the selected input track. It requires 48 kHz input, adds 30 ms of processing delay, and needs care to avoid duplicate OS noise suppression.</li></ul>
       <p class="comparison-sources"><a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/haishinkit/module-docs.md">Kotlin MediaMixer</a> · <a href="https://docs.haishinkit.com/">API references</a></p>
     </section>
     <section class="section wrap start" aria-labelledby="start-title">

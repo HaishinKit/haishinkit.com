@@ -72,7 +72,7 @@
         <section id="comparison" class="section wrap comparison" aria-labelledby="comparison-title">
       <h2 id="comparison-title">Swift / Kotlin 機能比較</h2>
       <p>ライブラリーの機能を比較できます。サンプルアプリ固有の機能は含みません。</p>
-      <p class="comparison-scope">コーデック表はSwift 2.3.3とKotlin 0.21.1を参照しています。その他の機能は2026年11月29日時点のmainを確認したもので、開発中の機能を含みます。</p>
+      <p class="comparison-scope">コーデックとLottieはSwift 2.3.3とKotlin 0.21.1を参照しています。その他の機能は2026年11月29日時点のmainを確認したもので、開発中の機能を含みます。</p>
       <p class="comparison-sources">確認したコード: <a href="https://github.com/HaishinKit/HaishinKit.swift/tree/27c922fb23d0557e560682f551bce8fd7fa4009d">Swift 27c922f</a> · <a href="https://github.com/HaishinKit/HaishinKit.kt/tree/ace89793bc86f7d8cb34dde101775562590b2c8e">Kotlin ace8979</a></p>
       <h3 id="comparison-group-0">配信・受信</h3>
       <table aria-labelledby="comparison-group-0"><thead><tr><th scope="col">機能</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
@@ -111,7 +111,7 @@
         <tr><th scope="row">文字・画像・映像の合成</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
         <tr><th scope="row">共通の.sceneファイル</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
         <tr><th scope="row">ローカル録画</th><td><span role="img" aria-label="対応">☑️</span></td><td><span role="img" aria-label="対応">☑️</span></td></tr>
-        <tr><th scope="row">Lottieアニメーションの合成</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span> <small>lottie</small></td></tr>
+        <tr><th scope="row">Lottieアニメーションの合成</th><td><span role="img" aria-label="対応">☑️</span> <small>LottieHaishinKit</small></td><td><span role="img" aria-label="対応">☑️</span> <small>lottie</small></td></tr>
       </tbody></table>
       <h3 id="comparison-group-3">音声処理</h3>
       <table aria-labelledby="comparison-group-3"><thead><tr><th scope="col">機能</th><th scope="col">Swift</th><th scope="col">Kotlin</th></tr></thead><tbody>
@@ -122,8 +122,8 @@
         <tr><th scope="row">オプショナルなRNNoiseノイズ抑制</th><td><span role="img" aria-label="未実装">—</span></td><td><span role="img" aria-label="対応">☑️</span> <small>rnnoise</small></td></tr>
       </tbody></table>
       <p class="comparison-sources">実際の配信先での接続検証結果と制約：<a href="https://docs.haishinkit.com/swift/latest/documentation/haishinkit/streaming-compatibility-ja/">Swift版レポート</a> · <a href="https://docs.haishinkit.com/kt/latest/haishinkit/index.html#streaming-compatibility">Kotlin版レポート</a></p>
-      <p class="comparison-legend">☑️ 対応 · — 未実装。lottie・rnnoiseの機能は、それぞれオプショナルモジュールの追加が必要です。α版・実験的な機能は変更される場合があります。</p>
-      <ul class="comparison-notes"><li>コーデック・HDRはOS、端末、エンコーダー／デコーダー、ディスプレイ、サーバーの対応に依存します。</li><li>SwiftのRTMPでAV1を送信するにはAOMHaishinKitの登録が必要です。AV1の受信はVideoToolboxを優先し、ハードウェア非対応時は登録済みのAOMHaishinKitを使えます。</li><li>SwiftのRTMPとWHIP／WHEPでVP8・VP9を使うにはVPXHaishinKitの登録が必要です。SwiftのソフトウェアAV1・VP8・VP9は8ビットSDRです。RTMPサーバーによってはVP8を受け付けません。</li><li>画面キャプチャーは対応OSと権限が必要です。.sceneは素材をまとめて共有できますが、対応しないScreenObjectは不可視扱いになります。</li><li>RNNoiseは選択した入力トラックだけに適用します。48 kHz入力と30 msの処理遅延があり、OS側のノイズ抑制との重複にも注意が必要です。</li></ul>
+      <p class="comparison-legend">☑️ 対応 · — 未実装。LottieHaishinKit・lottie・rnnoiseの機能は、それぞれオプショナルモジュールの追加が必要です。α版・実験的な機能は変更される場合があります。</p>
+      <ul class="comparison-notes"><li>コーデック・HDRはOS、端末、エンコーダー／デコーダー、ディスプレイ、サーバーの対応に依存します。</li><li>SwiftのRTMPでAV1を送信するにはAOMHaishinKitの登録が必要です。AV1の受信はVideoToolboxを優先し、ハードウェア非対応時は登録済みのAOMHaishinKitを使えます。</li><li>SwiftのRTMPとWHIP／WHEPでVP8・VP9を使うにはVPXHaishinKitの登録が必要です。SwiftのソフトウェアAV1・VP8・VP9は8ビットSDRです。RTMPサーバーによってはVP8を受け付けません。</li><li>SwiftでLottieを合成するには、<a href="https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/LottieHaishinKit/Sources/Docs.docc/index.md">LottieHaishinKit</a>を追加し、オフスクリーン合成を使います。</li><li>画面キャプチャーは対応OSと権限が必要です。.sceneは素材をまとめて共有できますが、対応しないScreenObjectは不可視扱いになります。</li><li>RNNoiseは選択した入力トラックだけに適用します。48 kHz入力と30 msの処理遅延があり、OS側のノイズ抑制との重複にも注意が必要です。</li></ul>
       <p class="comparison-sources"><a href="https://github.com/HaishinKit/HaishinKit.kt/blob/ace89793bc86f7d8cb34dde101775562590b2c8e/haishinkit/module-docs.md">Kotlin MediaMixer</a> · <a href="https://docs.haishinkit.com/">APIドキュメント</a></p>
     </section>
     <section class="section wrap start" aria-labelledby="start-title">
