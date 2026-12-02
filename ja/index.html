@@ -146,7 +146,7 @@
     <section id="mcp" class="section wrap" aria-labelledby="mcp-title">
       <div class="section-heading"><div><p class="eyebrow">Model Context Protocol</p><h2 id="mcp-title">MCPからストリーミングを操作・検証</h2></div><p>サンプルの操作、出力の確認、繰り返しの接続試験に。</p></div>
       <p>MCPは、対応するAIアシスタントや自動化クライアントから、アプリが公開するツールを呼び出すための仕組みです。HaishinKitのサンプル連携では、通常の配信・再生モデルを使って、配信設定、開始・停止、テスト信号の選択、許可された映像フレームの取得、再生出力の数値確認を行います。</p>
-      <p><strong>MCPHaishinKit</strong>は、認証付きローカルHTTP通信、アプリ側でのツール登録、フレーム取得、任意の再生計測を提供するSwift向けの追加パッケージです。AndroidではサンプルアプリがMCPツールを提供し、このSwiftパッケージは使いません。サンプル連携はレビュー中です：<a href="https://github.com/HaishinKit/HaishinKit.swift/pull/2042">macOSサンプル</a>・<a href="https://github.com/HaishinKit/HaishinKit.kt/pull/523">AndroidのDebug・Release対応</a>。</p>
+      <p><strong>MCPHaishinKit</strong>は、認証付きローカルHTTP通信、アプリ側でのツール登録、フレーム取得、任意の再生計測を提供するSwift向けの追加パッケージです。Androidにも、認証付きローカルMCPサーバー、合成映像の取得、アプリ独自のツール登録を提供する追加ライブラリー<a href="https://github.com/HaishinKit/HaishinKit.kt/tree/main/mcp"><code>mcp</code>モジュール</a>があります。どちらもDebug・Releaseビルドで利用でき、配信操作などのサンプル固有のツールは各アプリが実装します。サンプル連携はレビュー中です：<a href="https://github.com/HaishinKit/HaishinKit.swift/pull/2042">macOSサンプル</a>・<a href="https://github.com/HaishinKit/HaishinKit.kt/pull/523">AndroidのDebug・Release対応</a>。</p>
       <p>Swiftパッケージはリリースタグのない開発版です。macOS 13、iOS・tvOS・Mac Catalyst 16、visionOS 1.3以降に対応します。アプリが明示的にローカルサーバーを起動し、認証を設定します。デコーダー出力の数値は、実画面・スピーカーの出力、体感上の音ズレ、一方向遅延を保証するものではありません。</p>
       <div class="actions"><a class="button primary" href="https://github.com/HaishinKit/MCPHaishinKit">MCPHaishinKitを見る</a><a class="text-link" href="https://docs.haishinkit.com/mcp/development/documentation/mcphaishinkit/">開発版APIガイド ↗</a></div>
     </section>

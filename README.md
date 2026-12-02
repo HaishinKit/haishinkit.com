@@ -37,4 +37,4 @@ and alpha/experimental status visible when updating the table.
 
 ## MCP introduction
 
-Keep the English root and `/en/` pages identical and update Japanese together. The MCP section distinguishes the optional Swift package from the Android sample tools, links the pending sample PRs, and labels the untagged package and documentation as development versions. Publish the documentation integration before this page so its API guide link resolves.
+Keep the English root and `/en/` pages identical and update Japanese together. The MCP section describes the optional Swift package and Android `mcp` library module separately from application-owned sample tools, links the pending sample PRs, and labels the untagged package and documentation as development versions. Publish the documentation integration before this page so its API guide link resolves.
