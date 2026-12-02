@@ -34,3 +34,7 @@ transport-specific codec directions against those revisions; standalone codec mo
 and sample features do not establish transport support. Development `main` capabilities
 must remain distinct from published releases. Keep optional modules, device constraints,
 and alpha/experimental status visible when updating the table.
+
+## MCP introduction
+
+Keep the English root and `/en/` pages identical and update Japanese together. The MCP section describes the optional Swift package and Android `mcp` library module separately from application-owned sample tools, links the pending sample PRs, and labels the untagged package and documentation as development versions. Publish the documentation integration before this page so its API guide link resolves.
