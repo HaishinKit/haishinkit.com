@@ -1,0 +1,409 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rfc version="3" category="info" ipr="none" submissionType="independent" docName="draft-haishinkit-scene-format-00" xml:lang="en" tocInclude="true" symRefs="true">
+  <front>
+    <title abbrev="HaishinKit Scene Format">HaishinKit Scene File Format</title>
+    <author>
+      <organization>HaishinKit</organization>
+    </author>
+    <date year="2026" month="December" day="9"/>
+    <workgroup>HaishinKit specification draft</workgroup>
+    <abstract>
+      <t>This document specifies the portable .scene ZIP container, snapshot JSON, scene authorship and license, and asset rights ledger. A single save preserves all supplied media and metadata. Media rendering and legal permission are separate concerns.</t>
+    </abstract>
+    <note>
+      <name>Status of This Memo</name>
+      <t>Unpublished HaishinKit draft, format 0.2.0, 9 December 2026. This document adapts the IETF RFCXML general template for a project specification. It has not been submitted to the IETF and is not an RFC, an Internet Standard or a statement of IETF consensus. The English text is primary; the Japanese version is a review translation.</t>
+      <t>Template and editorial references: <xref target="RFCXMLTemplate"/>
+        <xref target="RFC7322"/>
+        <xref target="RFC7991"/>
+      </t>
+    </note>
+  </front>
+  <middle>
+    <section anchor="introduction">
+      <name>Introduction</name>
+      <t>JSON syntax: <xref target="RFC8259"/>
+      </t>
+      <t>Move a streaming scene between operating systems, with its media and rights ledger.</t>
+      <t>A <tt>.scene</tt> file packages a layout and its media. An SDK that cannot render a node can retain its snapshot for another platform. File compatibility does not promise identical rendering, installed fonts, codecs or device availability.</t>
+      <t>There is one portable save format. Saving retains all supplied media and rights, regardless of the permission declarations. The library does not remove images or animations or create replacement slots. Copying the same file to another computer is possible; permission to use or redistribute its contents is a separate question.</t>
+      <section anchor="requirements">
+        <name>Requirements Language and Terminology</name>
+        <t>Capitalized MUST, MUST NOT, SHOULD and MAY express the requirement levels defined in <xref target="RFC2119"/> and <xref target="RFC8174"/>. Lowercase words have their ordinary meaning.</t>
+        <t>A resource is a supplied byte sequence packaged under media/. A snapshot is the scene node hierarchy. The rights ledger is rights.json; its optional scene attribution describes the composition and its assets array describes individual media.</t>
+      </section>
+    </section>
+    <section anchor="container">
+      <name>ZIP container and versions</name>
+      <t>Use the <tt>.scene</tt> extension for a regular single-disk ZIP. JSON and generated credits are UTF-8. Readers support STORE and DEFLATE, including Java streamed data descriptors. ZIP byte order and compression are not canonical.</t>
+      <sourcecode type="text">example.scene
+├── manifest.json
+├── scene.json
+├── rights.json
+├── CREDITS.txt          (optional, generated)
+└── media/
+    └── background.png</sourcecode>
+      <table>
+        <thead>
+          <tr>
+            <th>Entry</th>
+            <th>0.2.0 requirement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>manifest.json</td>
+            <td>Required for new output. Exact format and version below.</td>
+          </tr>
+          <tr>
+            <td>scene.json</td>
+            <td>Required camelCase ScreenObjectSnapshot, without an envelope.</td>
+          </tr>
+          <tr>
+            <td>rights.json</td>
+            <td>Required public ledger; use {"assets":[]} when empty.</td>
+          </tr>
+          <tr>
+            <td>media/&lt;filename&gt;</td>
+            <td>Optional flat resource files. References remain ZIP relative.</td>
+          </tr>
+          <tr>
+            <td>CREDITS.txt</td>
+            <td>Optional generated attribution; never the authoritative ledger.</td>
+          </tr>
+        </tbody>
+      </table>
+      <sourcecode type="json">{
+  "format": "haishinkit.scene",
+  "version": "0.2.0"
+}</sourcecode>
+      <t>
+        <strong>Legacy read compatibility:</strong> integer <tt>version: 1</tt> with the same format identifier means 0.1.0. Existing manifestless legacy ZIPs and standalone snapshot JSON without required external resources remain readable. These are read compatibility paths, never new output formats. A standalone snapshot may retain legacy inline images. Missing rights mean unknown permission. The string "0.1.0" is not an accepted legacy manifest version.</t>
+      <t>Unknown format identifiers or version strings fail explicitly. Do not silently downgrade, strip rights, or overwrite rejected files. This is not a general “ignore unknown version” format.</t>
+    </section>
+    <section anchor="json">
+      <name>Snapshot and rights JSON</name>
+      <t>Every JSON object MUST use unique member names. Duplicate-key inputs are outside this profile; current SDKs do not guarantee uniform duplicate-key detection. Use the SDK SceneFile and dedicated rights readers for wire validation rather than generic serializer defaults. The root snapshot fields are <tt>type</tt>, <tt>id</tt>, <tt>size</tt>, <tt>isVisible</tt>, <tt>layoutMargin</tt>, <tt>horizontalAlignment</tt>, <tt>verticalAlignment</tt>, <tt>elements</tt>, <tt>children</tt> and optional <tt>cornerRadius</tt> (zero when absent). Sizes, margins and radii are composition pixels. Children remain in composition order. Horizontal alignment is 0=left, 1=center, 2=right; vertical alignment is 0=top, 1=middle, 2=bottom. Object-specific values are strings in <tt>elements</tt>. Element member names MUST also be unique after Unicode NFC normalization: Swift dictionaries cannot retain two canonically equivalent spellings as distinct keys. Such inputs are outside this profile, and import does not guarantee detection before the platform decoder merges them. Custom implementations SHOULD use stable ASCII element keys.</t>
+      <sourcecode type="json">{
+  "type": "container",
+  "id": "scene",
+  "size": {
+    "width": 640,
+    "height": 360
+  },
+  "isVisible": true,
+  "layoutMargin": {
+    "top": 0,
+    "left": 0,
+    "bottom": 0,
+    "right": 0
+  },
+  "horizontalAlignment": 0,
+  "verticalAlignment": 0,
+  "elements": {},
+  "children": [
+    {
+      "type": "image",
+      "id": "background",
+      "size": {
+        "width": 640,
+        "height": 360
+      },
+      "isVisible": true,
+      "layoutMargin": {
+        "top": 0,
+        "left": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "horizontalAlignment": 0,
+      "verticalAlignment": 0,
+      "elements": {
+        "source": "media/background.png"
+      },
+      "children": []
+    }
+  ]
+}</sourcecode>
+      <t>Known image and asset nodes use <tt>elements.source</tt> to refer to <tt>media/&lt;filename&gt;</tt>. Saves preserve unknown node types, their string elements and subtrees. A runtime may display them as invisible placeholders while keeping the original snapshot. Unknown node types are not rewritten during saving.</t>
+      <t>The following rights declaration is illustrative, not a grant for third-party media:</t>
+      <sourcecode type="json">{
+  "scene": {
+    "title": "My streaming scene",
+    "creators": [
+      "Scene Author"
+    ],
+    "rightsHolders": [
+      "Scene Owner"
+    ],
+    "license": {
+      "spdxId": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "terms": "Applies to the scene composition only."
+    },
+    "credit": "Scene by Scene Author"
+  },
+  "assets": [
+    {
+      "id": "background",
+      "mediaPath": "media/background.png",
+      "title": "Background / 背景",
+      "creators": [
+        "Author"
+      ],
+      "rightsHolders": [
+        "Author"
+      ],
+      "sourceUrl": "https://example.org/background",
+      "license": {
+        "spdxId": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms": "Illustrative declaration only."
+      },
+      "credit": "Background by Author",
+      "modifications": "Cropped to the scene",
+      "permissions": {
+        "liveStreaming": "allowed",
+        "monetizedStreaming": "unknown",
+        "archive": "unknown",
+        "templateRedistribution": "allowed",
+        "appBundling": "unknown"
+      }
+    }
+  ]
+}</sourcecode>
+    </section>
+    <section anchor="rights">
+      <name>Public rights ledger</name>
+      <t>The optional root <tt>scene</tt> object records authorship and license of the scene composition. Its optional fields are <tt>title</tt>, <tt>creators</tt>, <tt>rightsHolders</tt>, <tt>sourceUrl</tt>, <tt>license</tt>, <tt>credit</tt> and <tt>modifications</tt>, with the same value types as the asset attribution fields. It has no asset ID or media path. Missing scene metadata is valid. Its license never replaces or grants rights over the individual media assets.</t>
+      <t>The root <tt>assets</tt> array and each asset’s unique, stable, nonempty <tt>id</tt> are required. IDs compare by exact UTF-8 spelling, without Unicode normalization or case folding. All other fields are optional. <tt>mediaPath</tt>, when present, must reference bundled media with exactly matching UTF-8 filename spelling. <tt>creators</tt> and <tt>rightsHolders</tt> are arrays of public names. <tt>title</tt>, <tt>sourceUrl</tt>, <tt>credit</tt> and <tt>modifications</tt> are public attribution. The optional <tt>license</tt> object contains optional <tt>spdxId</tt>, <tt>url</tt> and <tt>terms</tt> strings. Preserve custom URLs and terms even without a recognized SPDX identifier.</t>
+      <table>
+        <thead>
+          <tr>
+            <th>Permission keys</th>
+            <th>Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>liveStreaming<br/>monetizedStreaming<br/>archive<br/>templateRedistribution<br/>appBundling</td>
+            <td>allowed / denied / unknown / conditional<br/>Missing means unknown. Store unresolved conditions in license.terms.</td>
+          </tr>
+        </tbody>
+      </table>
+      <t>These are declarations confirmed by the exporting user for a specific use. Do not infer permission from a standard license name or embedded asset metadata. Unregistered legacy media is not automatically allowed. App bundling is a separate use from template redistribution. No SDK certifies legal compliance.</t>
+      <t>Unknown rights keys, scene attribution fields, license fields, permission keys or permission values fail explicitly. An unfamiliar SPDX string is preserved as a declaration and grants no permission. Rejecting unknown structures prevents accidental loss when saving.</t>
+    </section>
+    <section anchor="saving">
+      <name>One portable save, independent of permission decisions</name>
+      <t>Saving retains every supplied resource, every ledger entry and the complete snapshot. This includes unregistered media, unreferenced files, unknown nodes, inline images and assets declared <tt>denied</tt>, <tt>unknown</tt> or <tt>conditional</tt>. It does not filter by codec or change nodes into placeholders. There is no separate redistribution export API.</t>
+      <t>PAG files and Lottie JSON are retained as supplied bytes alongside PNG, JPEG and other resources. A receiving application may preserve media it cannot render. Packaging does not promise decoding, matching appearance or platform support. The library does not fetch URLs or discover animation-linked images and fonts; applications must supply every required resource.</t>
+      <t>Asset IDs identify ledger entries and need not match scene node IDs. <tt>mediaPath</tt> references packaged media. Applications reconstructing a SceneFile must pass the loaded rights ledger and media through to the next save. A successful library save preserves all supplied content; the library cannot recover bytes discarded by an application before it was called.</t>
+      <t>Rights are descriptive metadata for applications and people to inspect. They do not enforce redistribution restrictions or grant permission by saving. Permission prompts, warnings and any deliberate editing of media belong to applications. This version does not implement DRM, tamper prevention, signatures or detection of changes made after extracting and repacking the ZIP. ZIP CRC checks detect corrupt entries, not an author-approved original.</t>
+      <t>
+        <tt>CREDITS.txt</tt> and copyable credits derive from the same complete ledger: scene attribution first, followed by asset attribution, including available license URLs, terms and modifications. Formatting is not canonical. Credits are not the authoritative rights data. Keep credentials and private evidence outside portable archives: this save API preserves metadata rather than sanitizing it.</t>
+      <section anchor="custom-screen-objects">
+        <name>Application-defined ScreenObjects and bundled resources</name>
+        <t>The node vocabulary is extensible and is not restricted to built-in ScreenObjects. Custom objects own their serialized state and their images, animations and fonts. A save implementation MUST preserve all supplied custom nodes and resources regardless of whether it can render them.</t>
+        <t>Swift and Kotlin expose a common opt-in contract: SceneResourceProvider.sceneResources() returns SceneResources containing a flat filename-to-bytes map and optional asset declarations. SceneFile.capture traverses the root and all container descendants and collects these contributions. The application does not need a switch on ScreenObject types or a per-type resource collector. Composition authorship is supplied separately in SceneRights.scene.</t>
+        <t>Provider callbacks are synchronous and MUST NOT mutate the hierarchy. Swift capture runs on ScreenActor; Kotlin callers serialize capture on the owning thread with scene edits. Providers SHOULD prepare bytes ahead of capture. Only opted-in providers contribute new bytes: capture does not reflect over arbitrary fields or fetch URLs for non-provider objects.</t>
+        <t>Filenames are archive-wide. Identical filename/byte contributions and identical asset ID/declarations are deduplicated. Different bytes under one filename, conflicting declarations under one asset ID, invalid paths or aliases, provider failures, cycles or exceeded media/count limits MUST fail capture rather than silently overwrite or exclude data. Final encoded snapshot, ledger and credits sizes are checked when saving; capture is not a guarantee that encoding will fit those limits. Capture does not rename custom references; providers choose stable nonconflicting names.</t>
+        <t>The attached custom-timers.scene is generated from actual countdown/countup provider objects using the public capture API. Both objects provide media/clock.png and its clock-face declaration; the app supplies no resource map. The names example.timer, mode, durationMilliseconds, elapsedMilliseconds, isRunning, clockImage and clockAssetId are illustrative application vocabulary, not standardized timer fields or a built-in renderer. Both nodes are paused.</t>
+        <t>A reader without the custom implementation may retain its snapshot invisibly. When recapturing imported unsupported nodes, applications MUST pass the loaded resource map and rights ledger as the capture base. Providers may repeat identical contributions. This preserves opaque and unreferenced media without per-type logic. Rendering or running a timer is separate from retaining its image and state.</t>
+        <sourcecode type="text">TimerScreenObject.sceneResources():
+  resources = {"clock.png": clockPNG}
+  assets = [clockRights]
+
+SceneFile.capture(root):
+  collect providers, then capture snapshot and preserve the merged rights</sourcecode>
+        <t>
+          <eref target="fixtures/custom-timers.scene">Download the custom timer scene</eref> · <eref target="fixtures/clock.png">Clock PNG</eref>
+        </t>
+        <t>One complete custom node from the attachment is shown below. The second node uses mode countup and the same clockImage.</t>
+        <sourcecode type="json">{
+  "children": [],
+  "elements": {
+    "clockAssetId": "clock-face",
+    "clockImage": "media/clock.png",
+    "durationMilliseconds": "300000",
+    "elapsedMilliseconds": "12000",
+    "isRunning": "false",
+    "mode": "countdown"
+  },
+  "horizontalAlignment": 0,
+  "id": "countdown",
+  "isVisible": true,
+  "layoutMargin": {
+    "bottom": 0,
+    "left": 24,
+    "right": 0,
+    "top": 24
+  },
+  "size": {
+    "height": 180,
+    "width": 320
+  },
+  "type": "example.timer",
+  "verticalAlignment": 0
+}</sourcecode>
+      </section>
+    </section>
+    <section anchor="limits">
+      <name>Limits, corrupt files and unsupported data</name>
+      <table>
+        <thead>
+          <tr>
+            <th>Limit</th>
+            <th>Current Swift/Kotlin profile</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Media bytes / files</td>
+            <td>128 MiB combined uncompressed / 256 files</td>
+          </tr>
+          <tr>
+            <td>Snapshot / rights / generated credits</td>
+            <td>4 MiB each</td>
+          </tr>
+          <tr>
+            <td>Manifest</td>
+            <td>64 KiB</td>
+          </tr>
+          <tr>
+            <td>Ledger assets / ZIP entries</td>
+            <td>256 / 260 (including directory entries)</td>
+          </tr>
+          <tr>
+            <td>Archive</td>
+            <td>136 MiB; uncompressed contents also bounded</td>
+          </tr>
+        </tbody>
+      </table>
+      <t>Resource names are flat, nonempty filenames. Reject dot/dot-dot, absolute paths, separators, colon, NUL, traversal and collisions under the shared conservative key: NFC → lowercase → uppercase → lowercase → NFC using Unicode default/ROOT casing. Preserve actual Unicode filename spelling. No ZIP64, encryption or multipart archives are supported.</t>
+      <t>Reject corrupt or truncated ZIPs, duplicate entries, invalid CRC, invalid media references, excessive declared output and missing required entries before using the scene. Unknown rights and unsupported versions are errors, not permission to overwrite. Unknown scene node types are retained by saves; rendering support is platform dependent. Import does not open devices, grant permissions or restore transport credentials. Applications materialize media in their own storage before rendering.</t>
+    </section>
+    <section anchor="interop">
+      <name>Small media interoperability example</name>
+      <t>The PNG fixture is a self-created 1×1 RGBA image. The archives also contain a second PNG, minimal Lottie JSON, opaque <tt>.pag</tt> transport-test bytes and an unreferenced binary resource. The PAG bytes test preservation only and are not a playable PAG file. Test declarations and example.org links are synthetic parser data, not third-party licensing advice.</t>
+      <ul>
+        <li>
+          <eref target="fixtures/scene-rights.png">Minimal PNG</eref>
+        </li>
+        <li>
+          <eref target="fixtures/swift-rights.scene">Swift scene archive</eref> · <eref target="fixtures/kotlin-rights.scene">Kotlin scene archive</eref>
+        </li>
+      </ul>
+      <t>Both archives preserve all five resources and the complete ledger, including composition authorship/license and denied/conditional/unknown asset declarations. UTF-8 attribution includes Japanese and an emoji. Import Swift → Kotlin → Swift and Kotlin → Swift → Kotlin through the single SceneFile save API. Compare expanded entry names, JSON values, generated credits and exact resource bytes; optional absent/null rights fields are semantically equivalent. ZIP byte equality is not required. Animation playback is not part of this file-preservation check.</t>
+      <table>
+        <thead>
+          <tr>
+            <th>SDK</th>
+            <th>Released baseline</th>
+            <th>Draft validation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Swift</td>
+            <td>2.3.3 legacy format</td>
+            <td>Local 0.2.0 single-save API and interoperability tests; not released.</td>
+          </tr>
+          <tr>
+            <td>Kotlin</td>
+            <td>0.21.2 legacy format</td>
+            <td>Local 0.2.0 single-save API and interoperability tests; not released.</td>
+          </tr>
+          <tr>
+            <td>Flutter (haishin_kit)</td>
+            <td>0.20.0 portable import/export: legacy integer version 1 only.</td>
+            <td>0.2.0 unsupported, verified from pinned dependency code. No device test of the released Flutter app was performed.</td>
+          </tr>
+        </tbody>
+      </table>
+      <t>Flutter <tt>haishin_kit</tt> 0.20.0 already provides portable scene import/export, as recorded in its <eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/CHANGELOG.md">release changelog</eref>. It pins <eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/ios/haishin_kit/Package.swift#L14-L19">Swift 2.3.2 on Apple platforms</eref> and <eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/android/build.gradle#L73-L77">Kotlin 0.21.1 on Android</eref>. Those dependency readers and writers use integer <tt>version: 1</tt>; this is a source-code compatibility finding, not a device-tested Flutter result.</t>
+      <t>Future support for scene format 0.2.0 in Flutter requires more than updating native dependency pins. The current <eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/ios/haishin_kit/Sources/ScreenSceneFiles.swift">Apple bridge</eref> and <eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/android/src/main/kotlin/com/haishinkit/haishin_kit/ScreenSceneFiles.kt">Android bridge</eref> construct a new SceneFile from the snapshot and media. Verify through the Flutter app that import → edit → export preserves the rights ledger before claiming support.</t>
+      <t>Real-file interoperability results on this page cover Swift and Kotlin only. No interoperability involving a third implementation is claimed. Mobile-device rendering and a complete cross-platform editor UI have not been verified for this draft.</t>
+      <t>Existing sample editors explicitly reject imports with nonempty rights ledgers to prevent loss; use the library APIs for draft rights workflows. This is an application limitation, not permission-based filtering by the library.</t>
+    </section>
+    <section anchor="save-contract">
+      <name>Preservation Requirements</name>
+      <t>Writers MUST preserve all supplied resources, snapshot nodes and supported rights fields. Permission values MUST NOT filter resources or create replacement nodes. These rules apply to PAG, Lottie, PNG, JPEG, unreferenced media and unknown node types.</t>
+      <t>New writers MUST emit format haishinkit.scene and version 0.2.0 with scene.json, manifest.json and rights.json. Readers MUST reject unsupported versions and rights structures they cannot preserve rather than silently dropping them.</t>
+      <t>Scene composition licenses MUST NOT be interpreted as replacing individual asset licenses. Applications SHOULD supply all required linked media and fonts and retain the loaded ledger when reconstructing a scene.</t>
+    </section>
+    <section anchor="security">
+      <name>Security Considerations</name>
+      <t>Readers MUST enforce ZIP entry, path, CRC, decompression and size limits before accepting media. Rights declarations are untrusted metadata, not legal verification. Applications must treat archives as portable data and keep credentials and private evidence outside them. This version does not implement hashes, digital signatures or detection of media rewritten after extraction and repacking. Tamper detection is deferred; CRC is not authenticity protection.</t>
+    </section>
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>This project draft requests no IANA action. No registered media type is claimed.</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>Normative References</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/rfc/rfc2119.html">
+        <front>
+          <title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="1997"/>
+        </front>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/rfc/rfc8174.html">
+        <front>
+          <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2017"/>
+        </front>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+      <reference anchor="RFC8259" target="https://www.rfc-editor.org/rfc/rfc8259.html">
+        <front>
+          <title>The JavaScript Object Notation (JSON) Data Interchange Format</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2017"/>
+        </front>
+        <seriesInfo name="RFC" value="8259"/>
+      </reference>
+    </references>
+    <references>
+      <name>Informative References</name>
+      <reference anchor="RFC7322" target="https://www.rfc-editor.org/rfc/rfc7322.html">
+        <front>
+          <title>RFC Style Guide</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2014"/>
+        </front>
+      </reference>
+      <reference anchor="RFC7991" target="https://www.rfc-editor.org/rfc/rfc7991.html">
+        <front>
+          <title>The xml2rfc Version 3 Vocabulary</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2016"/>
+        </front>
+      </reference>
+      <reference anchor="RFCXMLTemplate" target="https://authors.ietf.org/en/templates-and-schemas">
+        <front>
+          <title>IETF RFCXML general template and schemas</title>
+          <author>
+            <organization>IETF Tools</organization>
+          </author>
+          <date year="2026"/>
+        </front>
+      </reference>
+    </references>
+  </back>
+</rfc>
