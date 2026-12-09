@@ -1356,9 +1356,10 @@ li > p:last-of-type:only-child {
       <h2 id="name-json">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-json" class="section-name selfRef">JSONの必須項目</a>
       </h2>
-<p id="section-3-1">すべてのJSONオブジェクトはメンバー名を一意にしなければなりません（MUST）。キーが重複する入力は対応範囲外で、現SDKは重複キーの統一的な検出を保証しません。ワイヤー検証には汎用シリアライザーの既定値ではなく、SDKのSceneFileと専用権利読み込みAPIを使用します。<a href="#section-3-1" class="pilcrow">¶</a></p>
-<p id="section-3-2">snapshotはtype、id、size、isVisible、layoutMargin、horizontalAlignment、verticalAlignment、elements、childrenを持ち、cornerRadiusは省略時ゼロ。サイズ、余白、角丸は合成画面のピクセル単位です。水平配置は0=左・1=中央・2=右、垂直配置は0=上・1=中央・2=下。elementsは文字列の辞書、childrenの順序を保持します。<a href="#section-3-2" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-3-3">
+<p id="section-3-1">elementsのキーはUnicode NFC正規化後にも一意でなければなりません（MUST）。Swiftの辞書では正規等価の別表記を別キーとして保持できません。その入力は対応範囲外で、プラットフォームのデコーダーが統合する前の検出は保証しません。カスタム実装は安定したASCIIキーを使用することを推奨します（SHOULD）。<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-2">すべてのJSONオブジェクトはメンバー名を一意にしなければなりません（MUST）。キーが重複する入力は対応範囲外で、現SDKは重複キーの統一的な検出を保証しません。ワイヤー検証には汎用シリアライザーの既定値ではなく、SDKのSceneFileと専用権利読み込みAPIを使用します。<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-3">snapshotはtype、id、size、isVisible、layoutMargin、horizontalAlignment、verticalAlignment、elements、childrenを持ち、cornerRadiusは省略時ゼロ。サイズ、余白、角丸は合成画面のピクセル単位です。水平配置は0=左・1=中央・2=右、垂直配置は0=上・1=中央・2=下。elementsは文字列の辞書、childrenの順序を保持します。<a href="#section-3-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3-4">
 <pre>{
   "type": "container",
   "id": "scene",
@@ -1399,10 +1400,10 @@ li > p:last-of-type:only-child {
       "children": []
     }
   ]
-}</pre><a href="#section-3-3" class="pilcrow">¶</a>
+}</pre><a href="#section-3-4" class="pilcrow">¶</a>
 </div>
-<p id="section-3-4">台帳は最上位assetsと、一意・安定・空でない各idだけが必須です。IDはUnicode正規化や大文字小文字変換をせず、UTF-8の表記の完全一致で比較します。それ以外は任意。mediaPathがある場合はUTF-8ファイル名の表記が完全一致する同梱素材を参照します。creatorsとrightsHoldersは公開名の配列。licenseは任意のspdxId、url、termsを持ち、独自URL・条件を保持します。任意の最上位sceneにはシーン構成自体の著作者・ライセンスを記録します。title、creators、rightsHolders、sourceUrl、license、credit、modificationsはすべて任意で、素材側の同名項目と同じ型です。sceneには素材idやmediaPathはなく、省略も可能です。シーンのライセンスが各素材のライセンスを上書きしたり、素材の権利を付与したりすることはありません。以下は説明用であり、第三者素材の許諾ではありません。<a href="#section-3-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-3-5">
+<p id="section-3-5">台帳は最上位assetsと、一意・安定・空でない各idだけが必須です。IDはUnicode正規化や大文字小文字変換をせず、UTF-8の表記の完全一致で比較します。それ以外は任意。mediaPathがある場合はUTF-8ファイル名の表記が完全一致する同梱素材を参照します。creatorsとrightsHoldersは公開名の配列。licenseは任意のspdxId、url、termsを持ち、独自URL・条件を保持します。任意の最上位sceneにはシーン構成自体の著作者・ライセンスを記録します。title、creators、rightsHolders、sourceUrl、license、credit、modificationsはすべて任意で、素材側の同名項目と同じ型です。sceneには素材idやmediaPathはなく、省略も可能です。シーンのライセンスが各素材のライセンスを上書きしたり、素材の権利を付与したりすることはありません。以下は説明用であり、第三者素材の許諾ではありません。<a href="#section-3-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3-6">
 <pre>{
   "scene": {
     "title": "My streaming scene",
@@ -1447,7 +1448,7 @@ li > p:last-of-type:only-child {
       }
     }
   ]
-}</pre><a href="#section-3-5" class="pilcrow">¶</a>
+}</pre><a href="#section-3-6" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
