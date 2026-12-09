@@ -43,6 +43,7 @@
     </section>
     <section anchor="content-3">
       <name>JSONの必須項目</name>
+      <t>すべてのJSONオブジェクトはメンバー名を一意にしなければなりません（MUST）。キーが重複する入力は対応範囲外で、現SDKは重複キーの統一的な検出を保証しません。ワイヤー検証には汎用シリアライザーの既定値ではなく、SDKのSceneFileと専用権利読み込みAPIを使用します。</t>
       <t>snapshotはtype、id、size、isVisible、layoutMargin、horizontalAlignment、verticalAlignment、elements、childrenを持ち、cornerRadiusは省略時ゼロ。サイズ、余白、角丸は合成画面のピクセル単位です。水平配置は0=左・1=中央・2=右、垂直配置は0=上・1=中央・2=下。elementsは文字列の辞書、childrenの順序を保持します。</t>
       <sourcecode type="json">{
   "type": "container",

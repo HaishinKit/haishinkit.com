@@ -83,7 +83,7 @@
     </section>
     <section anchor="json">
       <name>Snapshot and rights JSON</name>
-      <t>The root snapshot fields are <tt>type</tt>, <tt>id</tt>, <tt>size</tt>, <tt>isVisible</tt>, <tt>layoutMargin</tt>, <tt>horizontalAlignment</tt>, <tt>verticalAlignment</tt>, <tt>elements</tt>, <tt>children</tt> and optional <tt>cornerRadius</tt> (zero when absent). Sizes, margins and radii are composition pixels. Children remain in composition order. Horizontal alignment is 0=left, 1=center, 2=right; vertical alignment is 0=top, 1=middle, 2=bottom. Object-specific values are strings in <tt>elements</tt>.</t>
+      <t>Every JSON object MUST use unique member names. Duplicate-key inputs are outside this profile; current SDKs do not guarantee uniform duplicate-key detection. Use the SDK SceneFile and dedicated rights readers for wire validation rather than generic serializer defaults. The root snapshot fields are <tt>type</tt>, <tt>id</tt>, <tt>size</tt>, <tt>isVisible</tt>, <tt>layoutMargin</tt>, <tt>horizontalAlignment</tt>, <tt>verticalAlignment</tt>, <tt>elements</tt>, <tt>children</tt> and optional <tt>cornerRadius</tt> (zero when absent). Sizes, margins and radii are composition pixels. Children remain in composition order. Horizontal alignment is 0=left, 1=center, 2=right; vertical alignment is 0=top, 1=middle, 2=bottom. Object-specific values are strings in <tt>elements</tt>.</t>
       <sourcecode type="json">{
   "type": "container",
   "id": "scene",
