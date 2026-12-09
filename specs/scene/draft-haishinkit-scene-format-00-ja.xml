@@ -145,10 +145,18 @@
       <t>保存APIはメタデータを加工せず保持します。私的証憑や資格情報はポータブルな台帳・アーカイブの外に置きます。</t>
       <section anchor="custom-screen-objects">
         <name>利用者が定義するScreenObjectと同梱素材</name>
-        <t>ノードのtypeは拡張可能で、標準SDKのScreenObject型だけに限定されません。利用者がTimerScreenObjectを実装し、そのtypeと文字列のelementsを記録し、時計画像をSceneFileのresourcesへ渡せます。保存APIは独自項目の意味を知らなくても、独自ノードと渡された全素材を保持しなければなりません（MUST）。</t>
-        <t>添付custom-timers.sceneは、同じmedia/clock.pngを使うカウントダウンとカウントアップの2ノードを含みます。Swiftの公開APIで保存しKotlinを経由して往復検証するサンプルです。example.timer、mode、durationMilliseconds、elapsedMilliseconds、isRunning、clockImage、clockAssetIdはアプリ独自の例示項目で、標準仕様のタイマー項目やSDK組み込み描画機能ではありません。どちらも停止状態を記録し、読み込みだけでタイマーを開始しません。</t>
-        <t>独自型の実装側が状態の意味と素材の収集を定義します。clock.pngのバイト列をresourcesへ渡し、clockImageをZIP内相対パスで記録する必要があります（MUST）。台帳にmediaPathを書くだけでは画像は取得・同梱されません。ほかに参照する画像やフォントも明示的に渡します。保存APIが任意の実行中オブジェクトのフィールドを走査して依存素材を自動収集することはありません。</t>
-        <t>独自タイマーを実装しない読み込み側は、未知ノードを不可視にして元のsnapshotを保持できます。再保存ではsnapshotとともに、読み込んだ全resourcesと台帳も引き継がなければなりません（MUST）。時計画像と状態を保存できることと、タイマーを描画・実行できることは別です。</t>
+        <t>ノードのtypeは拡張可能で、標準SDKのScreenObject型だけに限定されません。カスタムオブジェクトは自分の状態と画像・アニメーション・フォントを所有します。保存側は描画できるかにかかわらず、渡された独自ノードと全素材を保持しなければなりません（MUST）。</t>
+        <t>Swift・Kotlin共通のopt-in契約として、SceneResourceProvider.sceneResources()がSceneResourcesを返します。内容は平坦なファイル名とバイト列のMap、および任意の素材台帳項目です。SceneFile.captureがrootと全コンテナ配下をたどり、各オブジェクトから収集します。アプリ側でScreenObjectの型ごとに分岐して素材を集める必要はありません。シーン構成の著作者情報は別にSceneRights.sceneへ渡します。</t>
+        <t>コールバックは同期的で、階層を変更してはなりません（MUST NOT）。SwiftはScreenActor上でcaptureを実行し、Kotlinは所有スレッド上で状態変更と直列化して呼びます。素材のバイト列は事前に用意することを推奨します（SHOULD）。契約に準拠したproviderだけが新しい素材を提供し、任意フィールドの走査や非providerのURL取得は行いません。</t>
+        <t>ファイル名はアーカイブ全体で共有されます。同名・同バイト列の素材、同ID・同内容の台帳は重複排除します。同名で異なるバイト列、同じ素材IDで異なる宣言、不正なパスや別名衝突、提供失敗、循環、上限超過はcapture全体を失敗させなければなりません（MUST）。無言の上書き・除外や独自参照の自動リネームはせず、providerが安定した衝突しない名前を選びます。</t>
+        <t>添付custom-timers.sceneは、実際のカウントダウン／カウントアップのproviderオブジェクトから公開capture APIで生成します。両者がmedia/clock.pngとclock-faceの台帳を提供し、アプリから素材Mapは渡しません。example.timer、mode、durationMilliseconds、elapsedMilliseconds、isRunning、clockImage、clockAssetIdはアプリ独自の例示項目で、標準タイマー項目やSDK組み込み描画機能ではありません。どちらも停止状態です。</t>
+        <t>独自型を実装しない読み込み側は、未知ノードを不可視にして元のsnapshotを保持できます。インポートした未知ノードを再captureする場合は、読み込んだ全resourcesとrightsをベースとして渡す必要があります（MUST）。providerが同じ素材を再提供しても構いません。この形で不透明・未参照素材も型別処理なしに保持します。タイマーを描画・実行できることと、画像・状態を保持できることは別です。</t>
+        <sourcecode type="text">TimerScreenObject.sceneResources():
+  resources = {"clock.png": clockPNG}
+  assets = [clockRights]
+
+SceneFile.capture(root):
+  collect providers, then capture snapshot and preserve the merged rights</sourcecode>
         <t>
           <eref target="fixtures/custom-timers.scene">時計画像付きタイマー.sceneをダウンロード</eref> · <eref target="fixtures/clock.png">同梱する時計PNG</eref>
         </t>
@@ -194,7 +202,7 @@
         <name>公開済みFlutterの互換性</name>
         <t>Flutterパッケージ <tt>haishin_kit</tt> 0.20.0は、<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/CHANGELOG.md">変更履歴</eref>にあるとおりportable import/exportを既に提供しています。ただし対応するのは既存の整数 <tt>version: 1</tt> 形式のみで、0.2.0には非対応です。<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/ios/haishin_kit/Package.swift#L14-L19">Apple側はSwift 2.3.2</eref>、<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/android/build.gradle#L73-L77">Android側はKotlin 0.21.1</eref>を固定しており、依存コードから確認した結果です。公開Flutterアプリの実機テストは未実施です。</t>
         <t>将来のFlutter対応ではnative pin更新だけでは不十分です。現在の<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/ios/haishin_kit/Sources/ScreenSceneFiles.swift">Appleブリッジ</eref>と<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/android/src/main/kotlin/com/haishinkit/haishin_kit/ScreenSceneFiles.kt">Androidブリッジ</eref>はsnapshot＋mediaから新しいSceneFileを作るため、インポート→編集→再出力で台帳が保たれることを、Flutterアプリ経由で検証する必要があります。</t>
-        <t>英語草稿にPNG・2つのアーカイブへのリンクがあります。公開時の言語非依存仕様はhaishinkit.com/specs/scene/に置き、docs.haishinkit.comはSDKごとの統合ガイドから参照する候補です。現時点では本番リンクを追加しません。</t>
+        <t>草稿には各サンプル.sceneとPNGへのリンクがあります。公開時の言語非依存仕様はhaishinkit.com/specs/scene/に置き、docs.haishinkit.comはSDKごとの統合ガイドから参照する候補です。現時点では本番リンクを追加しません。</t>
         <t>既存のサンプルエディターは台帳を保持できないため、非空台帳付きの取り込みを明示拒否します。0.2.0の権利情報はライブラリーAPIで扱います。これはアプリの制約であり、ライブラリーの権限別フィルタリングではありません。</t>
       </section>
     </section>
