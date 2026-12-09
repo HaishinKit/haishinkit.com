@@ -22,9 +22,11 @@
   <middle>
     <section anchor="introduction">
       <name>はじめに</name>
-      <t>JSON syntax: <xref target="RFC8259"/></t><t>配信シーンを、素材と権利台帳とともに別のOSへ持ち運ぶための形式です。</t>
+      <t>JSON syntax: <xref target="RFC8259"/>
+      </t>
+      <t>配信シーンを、素材と権利台帳とともに別のOSへ持ち運ぶための形式です。</t>
       <t>.sceneは配置と素材をまとめたZIPです。保存APIは単一で、渡された全素材・全台帳・ノードを保持します。権利未登録やdenied・unknown・conditionalでも素材を除外せず、差し替え枠を生成しません。同じ.sceneを別PCへコピーできることと、素材の利用・再配布の許諾は別です。他OSで同じように表示できるかは、ノード、フォント、コーデック等の対応にも依存します。</t>
-    <section anchor="requirements">
+      <section anchor="requirements">
         <name>要件表現と用語</name>
         <t>大文字のMUST、MUST NOT、SHOULD、MAYは次の文献で定義される要件の強さを表します：<xref target="RFC2119"/> and <xref target="RFC8174"/>。小文字の表現は通常の意味です。</t>
         <t>resourceはmedia/に同梱するバイト列、snapshotはノード階層、権利台帳はrights.jsonです。任意のsceneはシーン構成自体、assets配列は個々の素材の権利を表します。</t>
@@ -141,6 +143,43 @@
       <t>PAG・Lottie JSON・PNG・JPEGも渡されたバイト列をそのまま同梱します。別PCでの描画・再生対応や表示の一致は別の問題です。URL先やアニメーションが参照する画像・フォントをライブラリーが自動収集することはなく、必要な資源はアプリ側が渡します。アプリがSceneFileを作り直す場合も、読み込んだ台帳と素材を次の保存へ引き継ぐ必要があります。</t>
       <t>権利情報は人やアプリが判断するための記録で、保存による許諾付与や再配布制限の強制ではありません。許諾確認・警告・明示的な素材編集はアプリ側の責務です。DRM・改変防止・署名・ZIPを解凍して素材を書き換え再圧縮した場合の検知は未実装で、書き換え検知は次版以降へ見送ります。ZIPのCRC検査は破損検出であり、原作者の内容保証ではありません。</t>
       <t>保存APIはメタデータを加工せず保持します。私的証憑や資格情報はポータブルな台帳・アーカイブの外に置きます。</t>
+      <section anchor="custom-screen-objects">
+        <name>利用者が定義するScreenObjectと同梱素材</name>
+        <t>ノードのtypeは拡張可能で、標準SDKのScreenObject型だけに限定されません。利用者がTimerScreenObjectを実装し、そのtypeと文字列のelementsを記録し、時計画像をSceneFileのresourcesへ渡せます。保存APIは独自項目の意味を知らなくても、独自ノードと渡された全素材を保持しなければなりません（MUST）。</t>
+        <t>添付custom-timers.sceneは、同じmedia/clock.pngを使うカウントダウンとカウントアップの2ノードを含みます。Swiftの公開APIで保存しKotlinを経由して往復検証するサンプルです。example.timer、mode、durationMilliseconds、elapsedMilliseconds、isRunning、clockImage、clockAssetIdはアプリ独自の例示項目で、標準仕様のタイマー項目やSDK組み込み描画機能ではありません。どちらも停止状態を記録し、読み込みだけでタイマーを開始しません。</t>
+        <t>独自型の実装側が状態の意味と素材の収集を定義します。clock.pngのバイト列をresourcesへ渡し、clockImageをZIP内相対パスで記録する必要があります（MUST）。台帳にmediaPathを書くだけでは画像は取得・同梱されません。ほかに参照する画像やフォントも明示的に渡します。保存APIが任意の実行中オブジェクトのフィールドを走査して依存素材を自動収集することはありません。</t>
+        <t>独自タイマーを実装しない読み込み側は、未知ノードを不可視にして元のsnapshotを保持できます。再保存ではsnapshotとともに、読み込んだ全resourcesと台帳も引き継がなければなりません（MUST）。時計画像と状態を保存できることと、タイマーを描画・実行できることは別です。</t>
+        <t>
+          <eref target="fixtures/custom-timers.scene">時計画像付きタイマー.sceneをダウンロード</eref> · <eref target="fixtures/clock.png">同梱する時計PNG</eref>
+        </t>
+        <t>添付内のカスタムノード1個の完全な例を以下に示します。もう1個はmodeがcountupで、同じclockImageを参照します。</t>
+        <sourcecode type="json">{
+  "children": [],
+  "elements": {
+    "clockAssetId": "clock-face",
+    "clockImage": "media/clock.png",
+    "durationMilliseconds": "300000",
+    "elapsedMilliseconds": "12000",
+    "isRunning": "false",
+    "mode": "countdown"
+  },
+  "horizontalAlignment": 0,
+  "id": "countdown",
+  "isVisible": true,
+  "layoutMargin": {
+    "bottom": 0,
+    "left": 24,
+    "right": 0,
+    "top": 24
+  },
+  "size": {
+    "height": 180,
+    "width": 320
+  },
+  "type": "example.timer",
+  "verticalAlignment": 0
+}</sourcecode>
+      </section>
     </section>
     <section anchor="content-6">
       <name>上限とエラー</name>
