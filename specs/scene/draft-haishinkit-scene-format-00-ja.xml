@@ -1,0 +1,242 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rfc version="3" category="info" ipr="none" submissionType="independent" docName="draft-haishinkit-scene-format-00" xml:lang="ja" tocInclude="true" symRefs="true">
+  <front>
+    <title abbrev="HaishinKit Scene Format">HaishinKit Scene File Format</title>
+    <author>
+      <organization>HaishinKit</organization>
+    </author>
+    <date year="2026" month="December" day="9"/>
+    <workgroup>HaishinKit specification draft</workgroup>
+    <abstract>
+      <t>.scene ZIP、snapshot JSON、シーン全体の著作者・ライセンスと素材の権利台帳を定義する草稿です。単一の保存で渡された全素材とメタデータを保持します。描画対応と利用許諾は別の問題です。</t>
+    </abstract>
+    <note>
+      <name>この文書の位置付け</name>
+      <t>2026年12月9日、形式0.2.0の未公開HaishinKit草稿です。IETFのRFCXML一般テンプレートをプロジェクト仕様に適用しています。IETFへの提出文書・正式なRFC・インターネット標準ではありません。英語版を主とし、日本語は確認用翻訳です。</t>
+      <t>利用したテンプレートと編集上の参考：<xref target="RFCXMLTemplate"/>
+        <xref target="RFC7322"/>
+        <xref target="RFC7991"/>
+      </t>
+    </note>
+  </front>
+  <middle>
+    <section anchor="introduction">
+      <name>はじめに</name>
+      <t>JSON syntax: <xref target="RFC8259"/></t><t>配信シーンを、素材と権利台帳とともに別のOSへ持ち運ぶための形式です。</t>
+      <t>.sceneは配置と素材をまとめたZIPです。保存APIは単一で、渡された全素材・全台帳・ノードを保持します。権利未登録やdenied・unknown・conditionalでも素材を除外せず、差し替え枠を生成しません。同じ.sceneを別PCへコピーできることと、素材の利用・再配布の許諾は別です。他OSで同じように表示できるかは、ノード、フォント、コーデック等の対応にも依存します。</t>
+    <section anchor="requirements">
+        <name>要件表現と用語</name>
+        <t>大文字のMUST、MUST NOT、SHOULD、MAYは次の文献で定義される要件の強さを表します：<xref target="RFC2119"/> and <xref target="RFC8174"/>。小文字の表現は通常の意味です。</t>
+        <t>resourceはmedia/に同梱するバイト列、snapshotはノード階層、権利台帳はrights.jsonです。任意のsceneはシーン構成自体、assets配列は個々の素材の権利を表します。</t>
+      </section>
+    </section>
+    <section anchor="content-2">
+      <name>コンテナと互換性</name>
+      <t>拡張子.scene、通常の単一ディスクZIP。scene.jsonはcamelCaseのScreenObjectSnapshotそのもの。新規出力はmanifest.jsonのformatがhaishinkit.scene、versionが文字列0.2.0のみ。rights.jsonは必須で、素材なしでもassets空配列を入れます。media/配下の平坦なファイル名を維持し、CREDITS.txtは任意の生成物です。JSONとクレジットはUTF-8です。</t>
+      <sourcecode type="json">{
+  "format": "haishinkit.scene",
+  "version": "0.2.0"
+}</sourcecode>
+      <t>旧整数version:1は0.1.0相当として読み込みます。既存のmanifestなしZIP、外部素材を必要としない単体snapshot JSONの読み込みも維持します。旧インライン画像もそのまま保持します。文字列0.1.0は旧版指定として認めません。旧素材の権利はunknownです。未対応版・形式は明示エラーにして、降格・上書きしません。</t>
+    </section>
+    <section anchor="content-3">
+      <name>JSONの必須項目</name>
+      <t>snapshotはtype、id、size、isVisible、layoutMargin、horizontalAlignment、verticalAlignment、elements、childrenを持ち、cornerRadiusは省略時ゼロ。サイズ、余白、角丸は合成画面のピクセル単位です。水平配置は0=左・1=中央・2=右、垂直配置は0=上・1=中央・2=下。elementsは文字列の辞書、childrenの順序を保持します。</t>
+      <sourcecode type="json">{
+  "type": "container",
+  "id": "scene",
+  "size": {
+    "width": 640,
+    "height": 360
+  },
+  "isVisible": true,
+  "layoutMargin": {
+    "top": 0,
+    "left": 0,
+    "bottom": 0,
+    "right": 0
+  },
+  "horizontalAlignment": 0,
+  "verticalAlignment": 0,
+  "elements": {},
+  "children": [
+    {
+      "type": "image",
+      "id": "background",
+      "size": {
+        "width": 640,
+        "height": 360
+      },
+      "isVisible": true,
+      "layoutMargin": {
+        "top": 0,
+        "left": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "horizontalAlignment": 0,
+      "verticalAlignment": 0,
+      "elements": {
+        "source": "media/background.png"
+      },
+      "children": []
+    }
+  ]
+}</sourcecode>
+      <t>台帳は最上位assetsと、一意・安定・空でない各idだけが必須です。それ以外は任意。mediaPathがある場合は同梱素材を参照します。creatorsとrightsHoldersは公開名の配列。licenseは任意のspdxId、url、termsを持ち、独自URL・条件を保持します。任意の最上位sceneにはシーン構成自体の著作者・ライセンスを記録します。title、creators、rightsHolders、sourceUrl、license、credit、modificationsはすべて任意で、素材側の同名項目と同じ型です。sceneには素材idやmediaPathはなく、省略も可能です。シーンのライセンスが各素材のライセンスを上書きしたり、素材の権利を付与したりすることはありません。以下は説明用であり、第三者素材の許諾ではありません。</t>
+      <sourcecode type="json">{
+  "scene": {
+    "title": "My streaming scene",
+    "creators": [
+      "Scene Author"
+    ],
+    "rightsHolders": [
+      "Scene Owner"
+    ],
+    "license": {
+      "spdxId": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "terms": "Applies to the scene composition only."
+    },
+    "credit": "Scene by Scene Author"
+  },
+  "assets": [
+    {
+      "id": "background",
+      "mediaPath": "media/background.png",
+      "title": "Background / 背景",
+      "creators": [
+        "Author"
+      ],
+      "rightsHolders": [
+        "Author"
+      ],
+      "sourceUrl": "https://example.org/background",
+      "license": {
+        "spdxId": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "terms": "Illustrative declaration only."
+      },
+      "credit": "Background by Author",
+      "modifications": "Cropped to the scene",
+      "permissions": {
+        "liveStreaming": "allowed",
+        "monetizedStreaming": "unknown",
+        "archive": "unknown",
+        "templateRedistribution": "allowed",
+        "appBundling": "unknown"
+      }
+    }
+  ]
+}</sourcecode>
+    </section>
+    <section anchor="content-4">
+      <name>権利未確認とクレジット</name>
+      <t>liveStreaming、monetizedStreaming、archive、templateRedistribution、appBundlingの値はallowed / denied / unknown / conditional。欠損はunknown。未解決の条件はlicense.termsに記します。権限の値は保存内容を変えず、素材とともにそのまま保持します。SPDXや素材内の宣言だけで許可とは判断しません。アプリ同梱とテンプレート再配布は別の宣言です。法的適合は保証しません。</t>
+      <t>未知の台帳フィールド、licenseフィールド、権限キー・値は拒否し、無言で失いません。未知のSPDX文字列は保持しますが許可にはしません。私的証憑・資格情報は公開台帳の外へ置きます。CREDITSとコピペ用クレジットは同じ完全な台帳から作り、シーンのクレジット、続いて各素材のクレジットを出力し、ライセンスURL・改変情報を含めます。</t>
+    </section>
+    <section anchor="content-5">
+      <name>単一のポータブル保存</name>
+      <t>保存は全素材・全台帳・全snapshotを保持します。未登録・未参照素材、未知ノード、インライン画像、denied・unknown・conditionalの素材も保持し、権限やコーデックによる自動除外や差し替えは行いません。再配布専用APIは設けません。素材台帳idとノードidは一致を要求せず、mediaPathで同梱素材を参照します。</t>
+      <t>PAG・Lottie JSON・PNG・JPEGも渡されたバイト列をそのまま同梱します。別PCでの描画・再生対応や表示の一致は別の問題です。URL先やアニメーションが参照する画像・フォントをライブラリーが自動収集することはなく、必要な資源はアプリ側が渡します。アプリがSceneFileを作り直す場合も、読み込んだ台帳と素材を次の保存へ引き継ぐ必要があります。</t>
+      <t>権利情報は人やアプリが判断するための記録で、保存による許諾付与や再配布制限の強制ではありません。許諾確認・警告・明示的な素材編集はアプリ側の責務です。DRM・改変防止・署名・ZIPを解凍して素材を書き換え再圧縮した場合の検知は未実装で、書き換え検知は次版以降へ見送ります。ZIPのCRC検査は破損検出であり、原作者の内容保証ではありません。</t>
+      <t>保存APIはメタデータを加工せず保持します。私的証憑や資格情報はポータブルな台帳・アーカイブの外に置きます。</t>
+    </section>
+    <section anchor="content-6">
+      <name>上限とエラー</name>
+      <t>素材合計128 MiB・256ファイル、台帳256件、scene/rights/生成creditsは各4 MiB、manifestは64 KiB、ZIPは136 MiB・260エントリー（ディレクトリーを含む）。平坦な素材名で、絶対パス、区切り、コロン、NUL、dot/dot-dotと大文字小文字・Unicodeの衝突を拒否します。共通衝突キーはNFC→小文字→大文字→小文字→NFC（Unicode default/ROOT）です。</t>
+      <t>STORE/DEFLATEとJavaのdata descriptorを読みます。ZIP64・暗号化・分割ZIPは対象外。破損、切断、重複、CRC不一致、不正参照、宣言サイズ過大、必須ファイル欠落はエラー。読み込みでデバイスを開いたり認証を復元したりしません。描画前の素材展開はアプリ側の責務です。</t>
+    </section>
+    <section anchor="content-7">
+      <name>小さな相互検証例と対応状況</name>
+      <t>自作1×1 RGBA PNGを2枚、最小Lottie JSON、.pagの転送検証用不透明バイト列、未参照のバイナリーを含む単一保存サンプルを使います。.pagのバイト列は保持の試験用で、再生可能なPAGファイルではありません。台帳とexample.orgは検証用の架空宣言です。シーン全体の著作者・ライセンス、日本語・絵文字、素材のdenied・conditional・unknownを含む全台帳と全5素材を保持します。</t>
+      <t>Swift→Kotlin→SwiftとKotlin→Swift→Kotlinを公開APIで読み書きし、展開したエントリー構成・JSON・クレジット・全素材バイト列を比較します。任意項目の欠損とnullは同義として比較します。アニメーション再生はこの検証の対象外です。公開済みの起点はSwift 2.3.3とKotlin 0.21.2の旧形式。0.2.0はローカル開発実装で未リリースです。実ファイル相互検証の範囲はSwift・Kotlinのみで、三者互換を検証済みとはしていません。検証日2026年12月9日。</t>
+      <section>
+        <name>公開済みFlutterの互換性</name>
+        <t>Flutterパッケージ <tt>haishin_kit</tt> 0.20.0は、<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/CHANGELOG.md">変更履歴</eref>にあるとおりportable import/exportを既に提供しています。ただし対応するのは既存の整数 <tt>version: 1</tt> 形式のみで、0.2.0には非対応です。<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/ios/haishin_kit/Package.swift#L14-L19">Apple側はSwift 2.3.2</eref>、<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/android/build.gradle#L73-L77">Android側はKotlin 0.21.1</eref>を固定しており、依存コードから確認した結果です。公開Flutterアプリの実機テストは未実施です。</t>
+        <t>将来のFlutter対応ではnative pin更新だけでは不十分です。現在の<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/ios/haishin_kit/Sources/ScreenSceneFiles.swift">Appleブリッジ</eref>と<eref target="https://github.com/HaishinKit/HaishinKit.dart/blob/0.20.0/android/src/main/kotlin/com/haishinkit/haishin_kit/ScreenSceneFiles.kt">Androidブリッジ</eref>はsnapshot＋mediaから新しいSceneFileを作るため、インポート→編集→再出力で台帳が保たれることを、Flutterアプリ経由で検証する必要があります。</t>
+        <t>英語草稿にPNG・2つのアーカイブへのリンクがあります。公開時の言語非依存仕様はhaishinkit.com/specs/scene/に置き、docs.haishinkit.comはSDKごとの統合ガイドから参照する候補です。現時点では本番リンクを追加しません。</t>
+        <t>既存のサンプルエディターは台帳を保持できないため、非空台帳付きの取り込みを明示拒否します。0.2.0の権利情報はライブラリーAPIで扱います。これはアプリの制約であり、ライブラリーの権限別フィルタリングではありません。</t>
+      </section>
+    </section>
+    <section anchor="save-contract">
+      <name>保持の要件</name>
+      <t>書き出し側は渡された全素材・snapshotノード・対応する台帳項目を保持しなければなりません（MUST）。権限の値による素材除外・差し替え生成は禁止です（MUST NOT）。PAG、Lottie、PNG、JPEG、未参照素材、未知ノードにも適用します。</t>
+      <t>新規書き出しはformat haishinkit.scene、version 0.2.0とscene.json、manifest.json、rights.jsonを出力しなければなりません（MUST）。読み込み側は保持できない版・権利構造を無言で落とさず拒否しなければなりません（MUST）。</t>
+      <t>シーン構成のライセンスを個々の素材のライセンスの置き換えと解釈してはなりません（MUST NOT）。アプリは必要な外部素材・フォントを渡し、シーンを作り直す際は読み込んだ台帳を引き継ぐことを推奨します（SHOULD）。</t>
+    </section>
+    <section anchor="security">
+      <name>セキュリティ上の考慮事項</name>
+      <t>読み込み側はZIPエントリー・パス・CRC・展開量・サイズの上限を検証しなければなりません（MUST）。権利宣言は未信頼のメタデータで、法的検証ではありません。資格情報や私的証憑は持ち運ぶアーカイブへ入れないようにします。本版ではハッシュ・電子署名・解凍後に素材を書き換え再圧縮した場合の検知を実装しません。書き換え検知は次版以降へ見送り、CRCを真正性の証明とは扱いません。</t>
+    </section>
+    <section anchor="iana">
+      <name>IANA Considerations</name>
+      <t>IANAへの登録・変更要求はありません。登録済みメディアタイプを主張するものではありません。</t>
+    </section>
+  </middle>
+  <back>
+    <references>
+      <name>規範的参考文献</name>
+      <reference anchor="RFC2119" target="https://www.rfc-editor.org/rfc/rfc2119.html">
+        <front>
+          <title>Key words for use in RFCs to Indicate Requirement Levels</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="1997"/>
+        </front>
+        <seriesInfo name="RFC" value="2119"/>
+      </reference>
+      <reference anchor="RFC8174" target="https://www.rfc-editor.org/rfc/rfc8174.html">
+        <front>
+          <title>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2017"/>
+        </front>
+        <seriesInfo name="RFC" value="8174"/>
+      </reference>
+      <reference anchor="RFC8259" target="https://www.rfc-editor.org/rfc/rfc8259.html">
+        <front>
+          <title>The JavaScript Object Notation (JSON) Data Interchange Format</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2017"/>
+        </front>
+        <seriesInfo name="RFC" value="8259"/>
+      </reference>
+    </references>
+    <references>
+      <name>参考文献</name>
+      <reference anchor="RFC7322" target="https://www.rfc-editor.org/rfc/rfc7322.html">
+        <front>
+          <title>RFC Style Guide</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2014"/>
+        </front>
+      </reference>
+      <reference anchor="RFC7991" target="https://www.rfc-editor.org/rfc/rfc7991.html">
+        <front>
+          <title>The xml2rfc Version 3 Vocabulary</title>
+          <author>
+            <organization>RFC Editor</organization>
+          </author>
+          <date year="2016"/>
+        </front>
+      </reference>
+      <reference anchor="RFCXMLTemplate" target="https://authors.ietf.org/en/templates-and-schemas">
+        <front>
+          <title>IETF RFCXML general template and schemas</title>
+          <author>
+            <organization>IETF Tools</organization>
+          </author>
+          <date year="2026"/>
+        </front>
+      </reference>
+    </references>
+  </back>
+</rfc>

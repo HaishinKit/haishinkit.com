@@ -1,0 +1,2 @@
+/* Project navigation around the standard RFCXML rendering. */
+.project-nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin:24px 0 36px;padding-bottom:16px;border-bottom:1px solid #ccc;font:14px/1.6 system-ui,sans-serif}.project-nav a{color:#184c45;text-decoration:underline;text-underline-offset:3px}html[lang="ja"] body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}html[lang="ja"] p{line-height:1.8}
