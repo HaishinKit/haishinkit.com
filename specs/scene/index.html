@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HaishinKit Scene File Format — Draft</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="draft.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="header wrap"><a class="brand" href="/">HaishinKit<span class="brand-dot">.</span></a><nav aria-label="Draft navigation"><a href="index.html">English draft</a><a href="review-ja.html" lang="ja">日本語確認稿</a></nav></header><main id="main" class="wrap"><article><p class="eyebrow">File format · Draft 0.2.0</p><h1>HaishinKit Scene File Format</h1>
+<p class="lead">Move a streaming scene between operating systems, together with the media you can share.</p>
+<p>A <code>.scene</code> file packages a layout and its media. An SDK that cannot render a node can retain its snapshot for another platform. File compatibility does not promise identical rendering, installed fonts, codecs or device availability.</p>
+<p><strong>Working save:</strong> retains the complete scene and bundled media, even when rights have not been registered. <strong>Shared template:</strong> includes only confirmed redistribution assets and replaces other images with slots that recipients can fill.</p>
+<p class="draft"><strong>Unpublished draft for review.</strong> 0.2.0 is implemented in local Swift and Kotlin development branches; it is not a released SDK promise. Published legacy behavior and the new proposal are distinguished below. Last local validation: 9 December 2026. The initial shared export profile is deliberately limited to PNG backgrounds.</p>
+<nav class="contents" aria-label="On this page"><a href="#container">ZIP container</a><a href="#json">JSON examples</a><a href="#rights">Rights</a><a href="#sharing">Sharing</a><a href="#limits">Limits and errors</a><a href="#interop">Interop example</a></nav>
+<h2 id="container">ZIP container and versions</h2>
+<p>Use the <code>.scene</code> extension for a regular single-disk ZIP. JSON and generated credits are UTF-8. Readers support STORE and DEFLATE, including Java streamed data descriptors. ZIP byte order and compression are not canonical.</p><pre><code>example.scene
+├── manifest.json
+├── scene.json
+├── rights.json
+├── CREDITS.txt          (optional, generated)
+└── media/
+    └── background.png</code></pre>
+<table><thead><tr><th>Entry</th><th>0.2.0 requirement</th></tr></thead><tbody><tr><td>manifest.json</td><td>Required for new output. Exact format and version below.</td></tr><tr><td>scene.json</td><td>Required camelCase ScreenObjectSnapshot, without an envelope.</td></tr><tr><td>rights.json</td><td>Required public ledger; use {"assets":[]} when empty.</td></tr><tr><td>media/&lt;filename&gt;</td><td>Optional flat resource files. References remain ZIP relative.</td></tr><tr><td>CREDITS.txt</td><td>Optional generated attribution; never the authoritative ledger.</td></tr></tbody></table>
+<pre><code>{
+  &quot;format&quot;: &quot;haishinkit.scene&quot;,
+  &quot;version&quot;: &quot;0.2.0&quot;
+}</code></pre>
+<p><strong>Legacy read compatibility:</strong> integer <code>version: 1</code> with the same format identifier means 0.1.0. Existing manifestless legacy ZIPs and standalone snapshot JSON without required external resources remain readable. These are read compatibility paths, never new output formats. A standalone snapshot may retain legacy inline images. Missing rights mean unknown permission. The string "0.1.0" is not an accepted legacy manifest version.</p>
+<p>Unknown format identifiers or version strings fail explicitly. Do not silently downgrade, strip rights, or overwrite rejected files. This is not a general “ignore unknown version” format.</p>
+<h2 id="json">Snapshot and rights JSON</h2>
+<p>The root snapshot fields are <code>type</code>, <code>id</code>, <code>size</code>, <code>isVisible</code>, <code>layoutMargin</code>, <code>horizontalAlignment</code>, <code>verticalAlignment</code>, <code>elements</code>, <code>children</code> and optional <code>cornerRadius</code> (zero when absent). Sizes, margins and radii are composition pixels. Children remain in composition order. Horizontal alignment is 0=left, 1=center, 2=right; vertical alignment is 0=top, 1=middle, 2=bottom. Object-specific values are strings in <code>elements</code>.</p>
+<pre><code>{
+  &quot;type&quot;: &quot;container&quot;,
+  &quot;id&quot;: &quot;scene&quot;,
+  &quot;size&quot;: {
+    &quot;width&quot;: 640,
+    &quot;height&quot;: 360
+  },
+  &quot;isVisible&quot;: true,
+  &quot;layoutMargin&quot;: {
+    &quot;top&quot;: 0,
+    &quot;left&quot;: 0,
+    &quot;bottom&quot;: 0,
+    &quot;right&quot;: 0
+  },
+  &quot;horizontalAlignment&quot;: 0,
+  &quot;verticalAlignment&quot;: 0,
+  &quot;elements&quot;: {},
+  &quot;children&quot;: [
+    {
+      &quot;type&quot;: &quot;image&quot;,
+      &quot;id&quot;: &quot;background&quot;,
+      &quot;size&quot;: {
+        &quot;width&quot;: 640,
+        &quot;height&quot;: 360
+      },
+      &quot;isVisible&quot;: true,
+      &quot;layoutMargin&quot;: {
+        &quot;top&quot;: 0,
+        &quot;left&quot;: 0,
+        &quot;bottom&quot;: 0,
+        &quot;right&quot;: 0
+      },
+      &quot;horizontalAlignment&quot;: 0,
+      &quot;verticalAlignment&quot;: 0,
+      &quot;elements&quot;: {
+        &quot;source&quot;: &quot;media/background.png&quot;
+      },
+      &quot;children&quot;: []
+    }
+  ]
+}</code></pre>
+<p>Known image and asset nodes use <code>elements.source</code> to refer to <code>media/&lt;filename&gt;</code>. Working saves preserve unknown node types, their string elements and subtrees. A runtime may display them as invisible placeholders while keeping the original snapshot. The explicit shared replacement type below is a different, portable slot.</p>
+<p>The following rights declaration is illustrative, not a grant for third-party media:</p><pre><code>{
+  &quot;assets&quot;: [
+    {
+      &quot;id&quot;: &quot;background&quot;,
+      &quot;mediaPath&quot;: &quot;media/background.png&quot;,
+      &quot;title&quot;: &quot;Background / 背景&quot;,
+      &quot;creators&quot;: [
+        &quot;Author&quot;
+      ],
+      &quot;rightsHolders&quot;: [
+        &quot;Author&quot;
+      ],
+      &quot;sourceUrl&quot;: &quot;https://example.org/background&quot;,
+      &quot;license&quot;: {
+        &quot;spdxId&quot;: &quot;CC-BY-4.0&quot;,
+        &quot;url&quot;: &quot;https://creativecommons.org/licenses/by/4.0/&quot;,
+        &quot;terms&quot;: &quot;Illustrative declaration only.&quot;
+      },
+      &quot;credit&quot;: &quot;Background by Author&quot;,
+      &quot;modifications&quot;: &quot;Cropped to the scene&quot;,
+      &quot;permissions&quot;: {
+        &quot;liveStreaming&quot;: &quot;allowed&quot;,
+        &quot;monetizedStreaming&quot;: &quot;unknown&quot;,
+        &quot;archive&quot;: &quot;unknown&quot;,
+        &quot;templateRedistribution&quot;: &quot;allowed&quot;,
+        &quot;appBundling&quot;: &quot;unknown&quot;
+      }
+    }
+  ]
+}</code></pre>
+<h2 id="rights">Public rights ledger</h2>
+<p>The root <code>assets</code> array and each asset’s unique, stable, nonempty <code>id</code> are required. All other fields are optional. <code>mediaPath</code>, when present, must reference bundled media. <code>creators</code> and <code>rightsHolders</code> are arrays of public names. <code>title</code>, <code>sourceUrl</code>, <code>credit</code> and <code>modifications</code> are public attribution. The optional <code>license</code> object contains optional <code>spdxId</code>, <code>url</code> and <code>terms</code> strings. Preserve custom URLs and terms even without a recognized SPDX identifier.</p>
+<table><thead><tr><th>Permission keys</th><th>Values</th></tr></thead><tbody><tr><td>liveStreaming<br>monetizedStreaming<br>archive<br>templateRedistribution<br>appBundling</td><td>allowed / denied / unknown / conditional<br>Missing means unknown. Store unresolved conditions in license.terms.</td></tr></tbody></table>
+<p>These are declarations confirmed by the exporting user for a specific use. Do not infer permission from a standard license name or embedded asset metadata. Unregistered legacy media is not automatically allowed. App bundling is a separate use from template redistribution. No SDK certifies legal compliance.</p>
+<p>Unknown rights keys, license fields, permission keys or permission values fail explicitly. An unfamiliar SPDX string is preserved as a declaration and grants no permission. Rejecting unknown structures prevents accidental loss when saving.</p>
+<h2 id="sharing">Working saves and the PNG shared profile</h2>
+<p>A working save retains all media and opaque nodes. It is not safe to distribute solely because it was saved successfully. Private evidence, credentials and local paths must be kept outside the public ledger.</p>
+<p>In the initial shared profile, an image node and its ledger asset use the same stable ID. The node’s <code>source</code> must exactly match <code>mediaPath</code>. Only a packaged PNG with explicit <code>templateRedistribution: allowed</code> is bundled. This binding is a restriction of the initial exporter profile; broader bindings are not yet defined.</p>
+<p>All other leaf image/asset sources, including inline images, unknown rights, denied/conditional permission and non-PNG resources, become a replacement node. Preserve the node ID, size, margins, alignments, visibility, corner radius and position in the child list; replace its type and entire elements map:</p><pre><code>{
+  &quot;type&quot;: &quot;haishinkit.asset-placeholder&quot;,
+  &quot;id&quot;: &quot;background&quot;,
+  &quot;elements&quot;: {
+    &quot;assetId&quot;: &quot;background&quot;
+  }
+}</code></pre>
+<p>This is a node fragment: retain all other snapshot fields. Remove the corresponding ledger <code>mediaPath</code>; never include the excluded bytes, original inline image or private source. Omit unused media and ledger entries. Unresolved conditional assets cannot be bundled.</p>
+<p>The current shared exporter accepts <code>screen</code>/<code>container</code> nodes with empty elements and leaf image/placeholder nodes. Unknown nodes, text/video payloads, nonempty container elements or image subtrees fail explicitly rather than risking hidden excluded-media references. Working saves continue to preserve them. This conservative restriction is a development limitation, not an expansion of snapshot wire types.</p>
+<p>Shared attribution URLs must be HTTPS without credentials, query strings or fragments. Export also rejects local-path patterns and credential-bearing URLs in public text and node IDs. These checks cannot determine whether arbitrary prose is private evidence; applications must supply public attribution only. Image metadata in allowed PNGs is part of the caller-approved asset.</p>
+<p><code>CREDITS.txt</code> and copyable credits come from the same exported ledger. Include available title/ID, creators, rights holders, credit, provenance, license identifier/URL/terms and modifications. Formatting is not canonical; do not reconstruct rights by parsing credits.</p>
+<h2 id="limits">Limits, corrupt files and unsupported data</h2>
+<table><thead><tr><th>Limit</th><th>Current Swift/Kotlin profile</th></tr></thead><tbody><tr><td>Media bytes / files</td><td>128 MiB combined uncompressed / 256 files</td></tr><tr><td>Snapshot / rights / generated credits</td><td>4 MiB each</td></tr><tr><td>Manifest</td><td>64 KiB</td></tr><tr><td>Ledger assets / ZIP entries</td><td>256 / 260 (including directory entries)</td></tr><tr><td>Archive</td><td>136 MiB; uncompressed contents also bounded</td></tr></tbody></table>
+<p>Resource names are flat, nonempty filenames. Reject dot/dot-dot, absolute paths, separators, colon, NUL, traversal and collisions under the shared conservative key: NFC → lowercase → uppercase → lowercase → NFC using Unicode default/ROOT casing. Preserve actual Unicode filename spelling. No ZIP64, encryption or multipart archives are supported.</p>
+<p>Reject corrupt or truncated ZIPs, duplicate entries, invalid CRC, invalid media references, excessive declared output and missing required entries before using the scene. Unknown rights and unsupported versions are errors, not permission to overwrite. Unknown scene node types are retained by working saves; rendering support is platform dependent. Import does not open devices, grant permissions or restore transport credentials. Applications materialize media in their own storage before rendering.</p>
+<h2 id="interop">Small PNG interoperability example</h2>
+<p>The candidate fixture is a self-created 1×1 RGBA PNG. Test declarations and example.org links in fixture ledgers are synthetic parser data, not third-party licensing advice.</p>
+<ul><li><a href="fixtures/scene-rights.png">Minimal PNG</a></li><li><a href="fixtures/swift-rights-working.scene">Swift working archive</a> · <a href="fixtures/swift-rights-shared.scene">Swift shared archive</a></li><li><a href="fixtures/kotlin-rights-working.scene">Kotlin working archive</a> · <a href="fixtures/kotlin-rights-shared.scene">Kotlin shared archive</a></li></ul>
+<p>Working fixtures contain two PNG images: a registered background and an unregistered image. Shared fixtures retain only the background and replace the unregistered image with a slot. UTF-8 attribution includes Japanese and an emoji. Import Swift → Kotlin → Swift and Kotlin → Swift → Kotlin through the public SceneFile APIs. Compare expanded entry names, JSON values, generated credits and exact PNG bytes; optional absent/null rights fields are semantically equivalent. ZIP byte equality is not required.</p>
+<table><thead><tr><th>SDK</th><th>Released baseline</th><th>Draft validation</th></tr></thead><tbody><tr><td>Swift</td><td>2.3.3 legacy format</td><td>Local 0.2.0 working/shared API and interoperability tests; not released.</td></tr><tr><td>Kotlin</td><td>0.21.2 legacy format</td><td>Local 0.2.0 working/shared API and interoperability tests; not released.</td></tr></tbody></table>
+<p>No other SDK implementation is claimed here. Mobile-device rendering and a complete cross-platform editor UI have not been verified for this draft.</p>
+<p class="spec-foot">SDK integration guidance: <a href="https://docs.haishinkit.com/swift/latest/documentation/haishinkit/">Swift reference</a> · <a href="https://docs.haishinkit.com/kt/latest/">Kotlin reference</a>. This page is the proposed language-neutral format location; generated SDK references should link to it after approval rather than duplicate the full specification.</p><p>Existing sample editors explicitly reject imports with nonempty rights ledgers to prevent loss; use the library APIs for draft rights workflows.</p></article></main></body></html>

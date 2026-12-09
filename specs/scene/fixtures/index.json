@@ -1,0 +1,33 @@
+{
+  "draft": true,
+  "format": "haishinkit.scene",
+  "version": "0.2.0",
+  "testDate": "2026-12-09",
+  "files": [
+    {
+      "name": "kotlin-rights-shared.scene",
+      "bytes": 1401,
+      "sha256": "7dc8147070f95eac2690436203ae987aef26f3edee0ae783a8c46e068a0025a5"
+    },
+    {
+      "name": "kotlin-rights-working.scene",
+      "bytes": 1568,
+      "sha256": "8494d09b9bda3b6f489e43674f7b8f5ee8c7f69a0f47784e553d684a35739363"
+    },
+    {
+      "name": "scene-rights.png",
+      "bytes": 70,
+      "sha256": "2e9e614a233d1845c927cdda9175ec8bdf3929c242f4d2ad97a90547bf19974e"
+    },
+    {
+      "name": "swift-rights-shared.scene",
+      "bytes": 2512,
+      "sha256": "def8706e495a18c29e788903fd41ca995dd023c44e29aa4b0f0885d950539109"
+    },
+    {
+      "name": "swift-rights-working.scene",
+      "bytes": 2634,
+      "sha256": "eb0b47c98e1bfb25f0433fe96f386a9287f227d79e8753238edde5ba5c022336"
+    }
+  ]
+}

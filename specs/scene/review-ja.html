@@ -1,0 +1,88 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HaishinKit Scene File Format — 日本語確認稿</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="draft.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="header wrap"><a class="brand" href="/">HaishinKit<span class="brand-dot">.</span></a><nav aria-label="Draft navigation"><a href="index.html">English draft</a><a href="review-ja.html" lang="ja">日本語確認稿</a></nav></header><main id="main" class="wrap"><article><p class="eyebrow">確認用・未公開草稿 0.2.0</p><h1>HaishinKit Scene File Format</h1><p class="lead">配信シーンを、共有可能な素材とともに別のOSへ持ち運ぶための形式です。</p>
+<p class="draft">公開前の確認稿です。英語版の掲載候補は /specs/scene/。既存ルート、言語構成、ナビゲーション、サイトマップは変更していません。0.2.0はローカル開発実装で、公開済み機能とは区別します。</p>
+<h2>最初に使う人へ</h2><p>.sceneは配置と素材をまとめたZIPです。作業用保存は権利未登録の素材も保持します。共有書き出しは、書き出す人がテンプレート再配布をallowedと確認したPNGだけを含め、ほかの画像は差し替え枠にします。他OSで同じように表示できるかは、ノード、フォント、コーデック等の対応にも依存します。</p>
+<h2>コンテナと互換性</h2><p>拡張子.scene、通常の単一ディスクZIP。scene.jsonはcamelCaseのScreenObjectSnapshotそのもの。新規出力はmanifest.jsonのformatがhaishinkit.scene、versionが文字列0.2.0のみ。rights.jsonは必須で、素材なしでもassets空配列を入れます。media/配下の平坦なファイル名を維持し、CREDITS.txtは任意の生成物です。JSONとクレジットはUTF-8です。</p>
+<pre><code>{
+  &quot;format&quot;: &quot;haishinkit.scene&quot;,
+  &quot;version&quot;: &quot;0.2.0&quot;
+}</code></pre><p>旧整数version:1は0.1.0相当として読み込みます。既存のmanifestなしZIP、外部素材を必要としない単体snapshot JSONの読み込みも維持します。旧インライン画像も作業用には残せます。文字列0.1.0は旧版指定として認めません。旧素材の権利はunknownです。未対応版・形式は明示エラーにして、降格・上書きしません。</p>
+<h2>JSONの必須項目</h2><p>snapshotはtype、id、size、isVisible、layoutMargin、horizontalAlignment、verticalAlignment、elements、childrenを持ち、cornerRadiusは省略時ゼロ。サイズ、余白、角丸は合成画面のピクセル単位です。水平配置は0=左・1=中央・2=右、垂直配置は0=上・1=中央・2=下。elementsは文字列の辞書、childrenの順序を保持します。</p><pre><code>{
+  &quot;type&quot;: &quot;container&quot;,
+  &quot;id&quot;: &quot;scene&quot;,
+  &quot;size&quot;: {
+    &quot;width&quot;: 640,
+    &quot;height&quot;: 360
+  },
+  &quot;isVisible&quot;: true,
+  &quot;layoutMargin&quot;: {
+    &quot;top&quot;: 0,
+    &quot;left&quot;: 0,
+    &quot;bottom&quot;: 0,
+    &quot;right&quot;: 0
+  },
+  &quot;horizontalAlignment&quot;: 0,
+  &quot;verticalAlignment&quot;: 0,
+  &quot;elements&quot;: {},
+  &quot;children&quot;: [
+    {
+      &quot;type&quot;: &quot;image&quot;,
+      &quot;id&quot;: &quot;background&quot;,
+      &quot;size&quot;: {
+        &quot;width&quot;: 640,
+        &quot;height&quot;: 360
+      },
+      &quot;isVisible&quot;: true,
+      &quot;layoutMargin&quot;: {
+        &quot;top&quot;: 0,
+        &quot;left&quot;: 0,
+        &quot;bottom&quot;: 0,
+        &quot;right&quot;: 0
+      },
+      &quot;horizontalAlignment&quot;: 0,
+      &quot;verticalAlignment&quot;: 0,
+      &quot;elements&quot;: {
+        &quot;source&quot;: &quot;media/background.png&quot;
+      },
+      &quot;children&quot;: []
+    }
+  ]
+}</code></pre><p>台帳は最上位assetsと、一意・安定・空でない各idだけが必須です。それ以外は任意。mediaPathがある場合は同梱素材を参照します。creatorsとrightsHoldersは公開名の配列。licenseは任意のspdxId、url、termsを持ち、独自URL・条件を保持します。以下は説明用であり、第三者素材の許諾ではありません。</p><pre><code>{
+  &quot;assets&quot;: [
+    {
+      &quot;id&quot;: &quot;background&quot;,
+      &quot;mediaPath&quot;: &quot;media/background.png&quot;,
+      &quot;title&quot;: &quot;Background / 背景&quot;,
+      &quot;creators&quot;: [
+        &quot;Author&quot;
+      ],
+      &quot;rightsHolders&quot;: [
+        &quot;Author&quot;
+      ],
+      &quot;sourceUrl&quot;: &quot;https://example.org/background&quot;,
+      &quot;license&quot;: {
+        &quot;spdxId&quot;: &quot;CC-BY-4.0&quot;,
+        &quot;url&quot;: &quot;https://creativecommons.org/licenses/by/4.0/&quot;,
+        &quot;terms&quot;: &quot;Illustrative declaration only.&quot;
+      },
+      &quot;credit&quot;: &quot;Background by Author&quot;,
+      &quot;modifications&quot;: &quot;Cropped to the scene&quot;,
+      &quot;permissions&quot;: {
+        &quot;liveStreaming&quot;: &quot;allowed&quot;,
+        &quot;monetizedStreaming&quot;: &quot;unknown&quot;,
+        &quot;archive&quot;: &quot;unknown&quot;,
+        &quot;templateRedistribution&quot;: &quot;allowed&quot;,
+        &quot;appBundling&quot;: &quot;unknown&quot;
+      }
+    }
+  ]
+}</code></pre>
+<h2>権利未確認とクレジット</h2><p>liveStreaming、monetizedStreaming、archive、templateRedistribution、appBundlingの値はallowed / denied / unknown / conditional。欠損はunknown。未解決の条件はlicense.termsに記し、conditional素材を共有同梱しません。SPDXや素材内の宣言だけで許可とは判断しません。アプリ同梱とテンプレート再配布は別の宣言です。法的適合は保証しません。</p><p>未知の台帳フィールド、licenseフィールド、権限キー・値は拒否し、無言で失いません。未知のSPDX文字列は保持しますが許可にはしません。私的証憑・資格情報は公開台帳の外へ置きます。CREDITSとコピペ用クレジットは同じ台帳から作り、ライセンスURL・改変情報を含めます。</p>
+<h2>最初のPNG共有プロファイル</h2><p>初期実装では画像ノードと台帳素材のidを一致させ、elements.sourceとmediaPathも完全一致させます。明示allowedの同梱PNGだけを含めます。他の画像・assetは同じノードid、サイズ、余白、配置、表示意図、角丸、重なり順を保ったtype haishinkit.asset-placeholderへ置換し、elementsをassetIdだけにします。台帳の該当mediaPathを除き、不要な素材と台帳項目も出力しません。インライン画像も除去します。</p><pre><code>{
+  &quot;type&quot;: &quot;haishinkit.asset-placeholder&quot;,
+  &quot;id&quot;: &quot;background&quot;,
+  &quot;elements&quot;: {
+    &quot;assetId&quot;: &quot;background&quot;
+  }
+}</code></pre><p>この例はノードの一部で、残りの配置項目はそのまま維持します。共有の対象は空elementsのscreen/containerと葉のimage/placeholderです。未知ノード、text/videoのペイロード、空でないコンテナ属性、画像の子ツリーは、素材参照・インラインデータを隠せるため明示エラーにします。作業用保存では未知ノードを保持します。これは初期共有APIの制約で、一般snapshot仕様の削除ではありません。</p><p>公開URLはHTTPS、資格情報・クエリ・フラグメントなしに制限。公開文字列とノードidの私的パスや資格情報URLのパターンも拒否します。ただし自由文が私的証憑かどうかは自動判定できません。利用者は公開クレジットだけを渡します。許可済みPNGのメタデータも、その素材の一部です。</p>
+<h2>上限とエラー</h2><p>素材合計128 MiB・256ファイル、台帳256件、scene/rights/生成creditsは各4 MiB、manifestは64 KiB、ZIPは136 MiB・260エントリー（ディレクトリーを含む）。平坦な素材名で、絶対パス、区切り、コロン、NUL、dot/dot-dotと大文字小文字・Unicodeの衝突を拒否します。共通衝突キーはNFC→小文字→大文字→小文字→NFC（Unicode default/ROOT）です。</p><p>STORE/DEFLATEとJavaのdata descriptorを読みます。ZIP64・暗号化・分割ZIPは対象外。破損、切断、重複、CRC不一致、不正参照、宣言サイズ過大、必須ファイル欠落はエラー。読み込みでデバイスを開いたり認証を復元したりしません。描画前の素材展開はアプリ側の責務です。</p>
+<h2>小さな相互検証例と対応状況</h2><p>自作1×1 RGBA PNGと、既知背景・権利未登録画像の2枚を含む作業用サンプル、既知背景だけを含む共有サンプルを使います。サンプル台帳とexample.orgはパーサー検証用の架空宣言です。日本語・絵文字のUTF-8を含め、Swift→Kotlin→Swift、Kotlin→Swift→Kotlinを公開APIで読み書きします。ZIPそのものの一致ではなく、展開したエントリー構成・JSON・クレジット・PNGバイト列を比較します。任意項目の欠損とnullは同義として比較します。</p><p>公開済みの起点はSwift 2.3.3とKotlin 0.21.2の旧形式。0.2.0は両SDKのローカル開発実装であり未リリースです。他SDKの対応は主張しません。実機描画、全面的なシーン編集UIは未検証です。検証日2026年12月9日。</p><p>英語草稿にPNG・4つのアーカイブへのリンクがあります。公開時の言語非依存仕様はhaishinkit.com/specs/scene/に置き、docs.haishinkit.comはSDKごとの統合ガイドから参照する候補です。現時点では本番リンクを追加しません。</p><p>既存のサンプルエディターは台帳を保持できないため、非空台帳付きの取り込みを明示拒否します。0.2.0の権利情報はライブラリーAPIで扱います。</p></article></main></body></html>
