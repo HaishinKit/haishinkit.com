@@ -14,10 +14,10 @@ The tracked `.github/workflows/static.yml` deploys this directory to GitHub Page
 
 - All navigation, SDK descriptions and FAQ answers are present in the initial HTML; no JavaScript is required.
 - The canonical URL, Open Graph tags, sitemap and robots declaration use `https://haishinkit.com/`.
-- JSON-LD describes the organization, website and three SDK source repositories. It reflects visible content and does not invent ratings or imply rich-result eligibility.
+- JSON-LD describes the organization, website and four SDK source repositories. It reflects visible content and does not invent ratings or imply rich-result eligibility.
 - Link to [KaiwaKit](https://github.com/shogo4405/KaiwaKit), an experimental Swift and Kotlin voice conversation library built on HaishinKit.
 - Link to [VQMetrix](https://github.com/HaishinKit/VQMetrix), video quality development tools for macOS and Android workflows built on HaishinKit.
-- Keep platform support and protocol maturity aligned with each SDK's README. Flutter development status and Swift WHIP/WHEP alpha status are stated explicitly.
+- Keep platform support and protocol maturity aligned with each SDK's README. Keep Flutter development status, Swift WHIP/WHEP alpha status and the .NET preview label visible. The .NET card links to NuGet and the SDK guide on GitHub.
 - SDK versions and installation requirements are linked to their source repositories to avoid stale release numbers on this page.
 - The hero graphic is an illustration of a streaming pipeline, not a functioning live stream or performance measurement.
 
